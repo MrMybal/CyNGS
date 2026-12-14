@@ -1,0 +1,1099 @@
+{
+  "schemaVersion": 1,
+  "name": "CyNGS — Cy Neural Gaussian Splatting",
+  "version": "0.1.0",
+  "defaultLocale": "en",
+  "locales": [
+    {
+      "code": "en",
+      "label": "English"
+    },
+    {
+      "code": "fr",
+      "label": "Français"
+    }
+  ],
+  "aliases": {},
+  "pages": [
+    {
+      "id": "bake",
+      "title": "Bake an asset",
+      "description": "Convert a sample or an OBJ file and interpret the quality metrics.",
+      "section": "Getting started",
+      "parent": "overview",
+      "order": 3,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"first\">Make a small tree<a class=\"heading-anchor\" href=\"#/en/bake/first\" aria-label=\"Link to Make a small tree\">#</a></h2><p>Run this from the CyNGS root after the <a href=\"#/en/build/cpu\">CPU build</a>. Choose a writable output directory.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">./build/cpu-release/cyngs-bake <span class=\"token parameter variable\">--input</span> tree <span class=\"token parameter variable\">--output</span> build/tree.cyngs <span class=\"token parameter variable\">--backend</span> cpu <span class=\"token parameter variable\">--anchors</span> <span class=\"token number\">64</span> <span class=\"token parameter variable\">--preset</span> tiny <span class=\"token parameter variable\">--views</span> <span class=\"token number\">6</span> <span class=\"token parameter variable\">--res</span> <span class=\"token number\">64</span> <span class=\"token parameter variable\">--iters</span> <span class=\"token number\">12</span></span></code></pre></div><p>Look for <code>Backend</code> set to <code>cpu</code> and a final <code>Saved: build/tree.cyngs</code> line. The three levels contain 64, 16 and 8 anchors. With four children per anchor the report gives a maximum of 352 Gaussians. The renderer selects levels by projected size, so the visible count varies.</p>\n<h2 id=\"options\">Tune the bake<a class=\"heading-anchor\" href=\"#/en/bake/options\" aria-label=\"Link to Tune the bake\">#</a></h2><table>\n<thead>\n<tr>\n<th>Option</th>\n<th>Default</th>\n<th>Effect</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>--input</code> / <code>--output</code></td>\n<td><code>tree</code> / <code>asset.cyngs</code></td>\n<td>Use <code>tree</code>, <code>rock</code>, <code>arch</code> or an OBJ path. Pick a fresh output name for each comparison.</td>\n</tr>\n<tr>\n<td><code>--backend</code></td>\n<td><code>auto</code></td>\n<td>Attempts GPU baking when available, then falls back to CPU. Use <code>gpu</code> to see GPU errors directly.</td>\n</tr>\n<tr>\n<td><code>--preset</code></td>\n<td><code>balanced</code></td>\n<td>Two 32-unit hidden layers. <code>tiny</code> uses two 16-unit layers.</td>\n</tr>\n<tr>\n<td><code>--anchors</code> / <code>--lods</code></td>\n<td>256 / 3</td>\n<td>Set the finest anchor budget and the number of levels. The default yields 256, 64 and 16 anchors.</td>\n</tr>\n<tr>\n<td><code>--children</code></td>\n<td>4</td>\n<td>Choose 4 or 8 Gaussians per anchor. More children increase decode and raster work.</td>\n</tr>\n<tr>\n<td><code>--views</code> / <code>--res</code></td>\n<td>24 / 128</td>\n<td>Set the camera count and side length in pixels for each square training view.</td>\n</tr>\n<tr>\n<td><code>--iters</code></td>\n<td>250</td>\n<td>Set the optimization steps. Add <code>--verbose</code> to follow the loss.</td>\n</tr>\n<tr>\n<td><code>--shading</code></td>\n<td><code>pbr</code></td>\n<td>Use PBR for dynamic lighting. <code>sh1</code> and <code>sh2</code> select spherical harmonic layouts of degrees 1 and 2.</td>\n</tr>\n</tbody></table>\n<h2 id=\"obj\">Import geometry<a class=\"heading-anchor\" href=\"#/en/bake/obj\" aria-label=\"Link to Import geometry\">#</a></h2><div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">./build/cpu-release/cyngs-bake <span class=\"token parameter variable\">--input</span> arch.obj <span class=\"token parameter variable\">--output</span> build/arch.cyngs <span class=\"token parameter variable\">--backend</span> cpu</span></code></pre></div><p>The OBJ reader handles vertices, normals and faces. It triangulates polygons as fans and assigns a uniform material. For per-vertex color, roughness and translucency, fill a <code>PbrMesh</code> and call <code>bakeMesh(mesh, config, &amp;report)</code> from <code>&lt;cyngs/bake/baker.hpp&gt;</code>. Check the result before calling <code>saveAssetToFile</code>.</p>\n<h2 id=\"quality\">Read the report<a class=\"heading-anchor\" href=\"#/en/bake/quality\" aria-label=\"Link to Read the report\">#</a></h2><p>Compare runs at the same camera distance and resolution. Higher albedo PSNR and SSIM indicate closer color reproduction. Alpha PSNR measures silhouette fidelity. A smaller normal error in degrees means the lighting directions are closer. The compression ratio compares the mesh buffers with the serialized asset. Inspect the contour in a <a href=\"#/en/render/capture\">rendered view</a> before increasing the number of iterations.</p>\n",
+      "text": "Make a small tree # Run this from the CyNGS root after the CPU build . Choose a writable output directory. sh Copy ./build/cpu-release/cyngs-bake --input tree --output build/tree.cyngs --backend cpu --anchors 64 --preset tiny --views 6 --res 64 --iters 12 Look for Backend set to cpu and a final Saved: build/tree.cyngs line. The three levels contain 64, 16 and 8 anchors. With four children per anchor the report gives a maximum of 352 Gaussians. The renderer selects levels by projected size, so the visible count varies. Tune the bake # Option Default Effect --input / --output tree / asset.cyngs Use tree , rock , arch or an OBJ path. Pick a fresh output name for each comparison. --backend auto Attempts GPU baking when available, then falls back to CPU. Use gpu to see GPU errors directly. --preset balanced Two 32-unit hidden layers. tiny uses two 16-unit layers. --anchors / --lods 256 / 3 Set the finest anchor budget and the number of levels. The default yields 256, 64 and 16 anchors. --children 4 Choose 4 or 8 Gaussians per anchor. More children increase decode and raster work. --views / --res 24 / 128 Set the camera count and side length in pixels for each square training view. --iters 250 Set the optimization steps. Add --verbose to follow the loss. --shading pbr Use PBR for dynamic lighting. sh1 and sh2 select spherical harmonic layouts of degrees 1 and 2. Import geometry # sh Copy ./build/cpu-release/cyngs-bake --input arch.obj --output build/arch.cyngs --backend cpu The OBJ reader handles vertices, normals and faces. It triangulates polygons as fans and assigns a uniform material. For per-vertex color, roughness and translucency, fill a PbrMesh and call bakeMesh(mesh, config, &report) from <cyngs/bake/baker.hpp> . Check the result before calling saveAssetToFile . Read the report # Compare runs at the same camera distance and resolution. Higher albedo PSNR and SSIM indicate closer color reproduction. Alpha PSNR measures silhouette fidelity. A smaller normal error in degrees means the lighting directions are closer. The compression ratio compares the mesh buffers with the serialized asset. Inspect the contour in a rendered view before increasing the number of iterations. ./build/cpu-release/cyngs-bake --input tree --output build/tree.cyngs --backend cpu --anchors 64 --preset tiny --views 6 --res 64 --iters 12 ./build/cpu-release/cyngs-bake --input arch.obj --output build/arch.cyngs --backend cpu",
+      "headings": [
+        {
+          "id": "first",
+          "text": "Make a small tree",
+          "level": 2
+        },
+        {
+          "id": "options",
+          "text": "Tune the bake",
+          "level": 2
+        },
+        {
+          "id": "obj",
+          "text": "Import geometry",
+          "level": 2
+        },
+        {
+          "id": "quality",
+          "text": "Read the report",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "first",
+          "start": 20,
+          "end": 523
+        },
+        {
+          "anchor": "options",
+          "start": 540,
+          "end": 1378
+        },
+        {
+          "anchor": "obj",
+          "start": 1397,
+          "end": 1795
+        },
+        {
+          "anchor": "quality",
+          "start": 1814,
+          "end": 2209
+        }
+      ],
+      "languages": [
+        "bash"
+      ],
+      "code": "./build/cpu-release/cyngs-bake --input tree --output build/tree.cyngs --backend cpu --anchors 64 --preset tiny --views 6 --res 64 --iters 12\n./build/cpu-release/cyngs-bake --input arch.obj --output build/arch.cyngs --backend cpu",
+      "assets": [],
+      "links": [
+        "#/en/build/cpu",
+        "#/en/render/capture"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "build",
+      "title": "Build the tools",
+      "description": "Choose a CMake preset and link the targets your application needs.",
+      "section": "Getting started",
+      "parent": "overview",
+      "order": 2,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"cpu\">Build for CPU<a class=\"heading-anchor\" href=\"#/en/build/cpu\" aria-label=\"Link to Build for CPU\">#</a></h2><p>Use a C++20 compiler, CMake 3.23 or later and Ninja. On Windows, open an x64 Visual Studio developer shell. Keep CyNNL 0.4.0 and CyNGS in sibling directories. If you already have both trees, start at <code>cd CyNGS</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token function\">git</span> clone https://github.com/MrMybal/CyNNL.git</span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token function\">git</span> clone https://github.com/MrMybal/CyNGS.git</span><span class=\"code-line\" id=\"L3\" data-line=\"3\"><span class=\"token builtin class-name\">cd</span> CyNGS</span><span class=\"code-line\" id=\"L4\" data-line=\"4\">cmake <span class=\"token parameter variable\">--preset</span> cpu-release</span><span class=\"code-line\" id=\"L5\" data-line=\"5\">cmake <span class=\"token parameter variable\">--build</span> <span class=\"token parameter variable\">--preset</span> cpu-release</span><span class=\"code-line\" id=\"L6\" data-line=\"6\">ctest <span class=\"token parameter variable\">--preset</span> cpu-release --no-tests<span class=\"token operator\">=</span>error</span></code></pre></div><p>Run <code>./build/cpu-release/cyngs-bake --help</code>. If the options appear, <a href=\"#/en/bake/first\">create your first asset</a>. The <code>cpu-debug</code> and <code>cpu-asan</code> presets enable debugging and sanitizer builds respectively.</p>\n<h2 id=\"vk\">Enable Vulkan<a class=\"heading-anchor\" href=\"#/en/build/vk\" aria-label=\"Link to Enable Vulkan\">#</a></h2><p>Use a Vulkan 1.3 compute device and driver. CyNNL looks for <code>slangc</code> and can download its pinned compiler on supported hosts. For an offline build, install Slang 2026.23.1 in advance and pass the absolute executable path with <code>-DCYNNL_SLANGC_PATH</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">--preset</span> vk-release</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> <span class=\"token parameter variable\">--preset</span> vk-release</span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">ctest <span class=\"token parameter variable\">--preset</span> vk-release --no-tests<span class=\"token operator\">=</span>error</span></code></pre></div><p>Use <code>vk-release</code> for both command-line GPU tools. The <a href=\"#/en/vulkan/external\">external SPIR-V preset</a> targets applications that supply their own shader source.</p>\n<h2 id=\"link\">Embed the library<a class=\"heading-anchor\" href=\"#/en/build/link\" aria-label=\"Link to Embed the library\">#</a></h2><p>For an application with <code>CyNGS</code> and <code>CyNNL</code> under its root, add these lines after your CMake <code>project()</code>. Put the <a href=\"#/en/cpu/preview\">example</a> in <code>preview.cpp</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cmake</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cmake\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\"><span class=\"token keyword\">set</span><span class=\"token punctuation\">(</span>CYNGS_ENABLE_VULKAN <span class=\"token boolean\">OFF</span> <span class=\"token variable\">CACHE</span> BOOL <span class=\"token string\">\"\"</span><span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-3-L2\" data-line=\"2\"><span class=\"token keyword\">add_subdirectory</span><span class=\"token punctuation\">(</span>CyNGS<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-3-L3\" data-line=\"3\"><span class=\"token keyword\">add_executable</span><span class=\"token punctuation\">(</span>preview preview.cpp<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-3-L4\" data-line=\"4\"><span class=\"token keyword\">target_link_libraries</span><span class=\"token punctuation\">(</span>preview <span class=\"token namespace\">PRIVATE</span> <span class=\"token inserted class-name\">cyngs::core</span><span class=\"token punctuation\">)</span></span></code></pre></div><p>Link <code>cyngs::bake</code> for mesh conversion. Set <code>CYNGS_ENABLE_VULKAN</code> to <code>ON</code> and link <code>cyngs::vk</code> for rendering on the GPU. If you move CyNNL, set <code>CYNNL_DIR</code> to its absolute source directory. Alternatively, <code>CYNGS_USE_INSTALLED_CYNNL=ON</code> selects an installed CyNNL 0.4 package with the required targets.</p>\n",
+      "text": "Build for CPU # Use a C++20 compiler, CMake 3.23 or later and Ninja. On Windows, open an x64 Visual Studio developer shell. Keep CyNNL 0.4.0 and CyNGS in sibling directories. If you already have both trees, start at cd CyNGS . sh Copy git clone https://github.com/MrMybal/CyNNL.git git clone https://github.com/MrMybal/CyNGS.git cd CyNGS cmake --preset cpu-release cmake --build --preset cpu-release ctest --preset cpu-release --no-tests = error Run ./build/cpu-release/cyngs-bake --help . If the options appear, create your first asset . The cpu-debug and cpu-asan presets enable debugging and sanitizer builds respectively. Enable Vulkan # Use a Vulkan 1.3 compute device and driver. CyNNL looks for slangc and can download its pinned compiler on supported hosts. For an offline build, install Slang 2026.23.1 in advance and pass the absolute executable path with -DCYNNL_SLANGC_PATH . sh Copy cmake --preset vk-release cmake --build --preset vk-release ctest --preset vk-release --no-tests = error Use vk-release for both command-line GPU tools. The external SPIR-V preset targets applications that supply their own shader source. Embed the library # For an application with CyNGS and CyNNL under its root, add these lines after your CMake project() . Put the example in preview.cpp . cmake Copy set ( CYNGS_ENABLE_VULKAN OFF CACHE BOOL \"\" ) add_subdirectory ( CyNGS ) add_executable ( preview preview.cpp ) target_link_libraries ( preview PRIVATE cyngs::core ) Link cyngs::bake for mesh conversion. Set CYNGS_ENABLE_VULKAN to ON and link cyngs::vk for rendering on the GPU. If you move CyNNL, set CYNNL_DIR to its absolute source directory. Alternatively, CYNGS_USE_INSTALLED_CYNNL=ON selects an installed CyNNL 0.4 package with the required targets. git clone https://github.com/MrMybal/CyNNL.git git clone https://github.com/MrMybal/CyNGS.git cd CyNGS cmake --preset cpu-release cmake --build --preset cpu-release ctest --preset cpu-release --no-tests=error cmake --preset vk-release cmake --build --preset vk-release ctest --preset vk-release --no-tests=error set(CYNGS_ENABLE_VULKAN OFF CACHE BOOL \"\") add_subdirectory(CyNGS) add_executable(preview preview.cpp) target_link_libraries(preview PRIVATE cyngs::core)",
+      "headings": [
+        {
+          "id": "cpu",
+          "text": "Build for CPU",
+          "level": 2
+        },
+        {
+          "id": "vk",
+          "text": "Enable Vulkan",
+          "level": 2
+        },
+        {
+          "id": "link",
+          "text": "Embed the library",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-3-L1",
+        "code-3-L2",
+        "code-3-L3",
+        "code-3-L4"
+      ],
+      "searchSections": [
+        {
+          "anchor": "cpu",
+          "start": 16,
+          "end": 625
+        },
+        {
+          "anchor": "vk",
+          "start": 642,
+          "end": 1133
+        },
+        {
+          "anchor": "link",
+          "start": 1154,
+          "end": 1754
+        }
+      ],
+      "languages": [
+        "bash",
+        "cmake"
+      ],
+      "code": "git clone https://github.com/MrMybal/CyNNL.git\ngit clone https://github.com/MrMybal/CyNGS.git\ncd CyNGS\ncmake --preset cpu-release\ncmake --build --preset cpu-release\nctest --preset cpu-release --no-tests=error\ncmake --preset vk-release\ncmake --build --preset vk-release\nctest --preset vk-release --no-tests=error\nset(CYNGS_ENABLE_VULKAN OFF CACHE BOOL \"\")\nadd_subdirectory(CyNGS)\nadd_executable(preview preview.cpp)\ntarget_link_libraries(preview PRIVATE cyngs::core)",
+      "assets": [],
+      "links": [
+        "#/en/bake/first",
+        "#/en/vulkan/external",
+        "#/en/cpu/preview"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "cpu",
+      "title": "Render on the CPU",
+      "description": "Read a .cyngs asset, render its material buffers and save a lit image.",
+      "section": "Integration",
+      "order": 4,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"preview\">Produce a 512 × 512 preview<a class=\"heading-anchor\" href=\"#/en/cpu/preview\" aria-label=\"Link to Produce a 512 × 512 preview\">#</a></h2><p><a href=\"#/en/bake/first\">Bake the sample tree</a>, link <code>cyngs::core</code> as in the <a href=\"#/en/build/link\">CMake example</a>, and run the executable from the CyNGS directory. It prints the number of decoded Gaussians and writes a binary PPM file.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyngs/core/cpu_session.hpp></span></span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyngs/core/mesh.hpp></span></span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyngs/core/ppm.hpp></span></span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyngs/core/serializer.hpp></span></span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;array></span></span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;iostream></span></span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;utility></span></span></span><span class=\"code-line\" id=\"L8\" data-line=\"8\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;vector></span></span></span><span class=\"code-line\" id=\"L9\" data-line=\"9\"> </span><span class=\"code-line\" id=\"L10\" data-line=\"10\"><span class=\"token keyword\">int</span> <span class=\"token function\">main</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"L11\" data-line=\"11\">    <span class=\"token keyword\">using</span> <span class=\"token keyword\">namespace</span> cyngs<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L12\" data-line=\"12\">    <span class=\"token keyword\">auto</span> loaded <span class=\"token operator\">=</span> <span class=\"token function\">loadAssetFromFile</span><span class=\"token punctuation\">(</span><span class=\"token string\">\"build/tree.cyngs\"</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L13\" data-line=\"13\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>loaded<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"L14\" data-line=\"14\">        std<span class=\"token double-colon punctuation\">::</span>cerr <span class=\"token operator\">&lt;&lt;</span> loaded<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span>message <span class=\"token operator\">&lt;&lt;</span> <span class=\"token char\">'\\n'</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L15\" data-line=\"15\">        <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L16\" data-line=\"16\">    <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"L17\" data-line=\"17\">    CpuNgsSession session<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L18\" data-line=\"18\">    <span class=\"token keyword\">auto</span> id <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">addAsset</span><span class=\"token punctuation\">(</span>std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">move</span><span class=\"token punctuation\">(</span>loaded<span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L19\" data-line=\"19\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>id<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token number\">2</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L20\" data-line=\"20\">    <span class=\"token keyword\">auto</span> cameras <span class=\"token operator\">=</span> <span class=\"token function\">buildOrbitalCameras</span><span class=\"token punctuation\">(</span>session<span class=\"token punctuation\">.</span><span class=\"token function\">asset</span><span class=\"token punctuation\">(</span>id<span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span>localBounds<span class=\"token punctuation\">,</span></span><span class=\"code-line\" id=\"L21\" data-line=\"21\">                                       <span class=\"token number\">1</span><span class=\"token punctuation\">,</span> <span class=\"token number\">512</span><span class=\"token punctuation\">,</span> <span class=\"token number\">512</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L22\" data-line=\"22\">    std<span class=\"token double-colon punctuation\">::</span>array<span class=\"token operator\">&lt;</span>NgsInstance<span class=\"token punctuation\">,</span> <span class=\"token number\">1</span><span class=\"token operator\">></span> instances<span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L23\" data-line=\"23\">    instances<span class=\"token punctuation\">[</span><span class=\"token number\">0</span><span class=\"token punctuation\">]</span><span class=\"token punctuation\">.</span>assetId <span class=\"token operator\">=</span> id<span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L24\" data-line=\"24\">    PbrFrameBuffer gbuffer<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L25\" data-line=\"25\">    CpuRenderStats stats<span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L26\" data-line=\"26\">    <span class=\"token keyword\">auto</span> status <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">renderGbuffer</span><span class=\"token punctuation\">(</span>instances<span class=\"token punctuation\">,</span> cameras<span class=\"token punctuation\">.</span><span class=\"token function\">front</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">,</span></span><span class=\"code-line\" id=\"L27\" data-line=\"27\">        RenderPath<span class=\"token double-colon punctuation\">::</span>SortedAlphaSplat<span class=\"token punctuation\">,</span> <span class=\"token number\">0</span><span class=\"token punctuation\">,</span> gbuffer<span class=\"token punctuation\">,</span> <span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">,</span> <span class=\"token operator\">&amp;</span>stats<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L28\" data-line=\"28\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>status<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token number\">3</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L29\" data-line=\"29\">    std<span class=\"token double-colon punctuation\">::</span>vector<span class=\"token operator\">&lt;</span>Vec3<span class=\"token operator\">></span> rgb<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L30\" data-line=\"30\">    <span class=\"token function\">relightPbrBuffer</span><span class=\"token punctuation\">(</span>gbuffer<span class=\"token punctuation\">,</span> cameras<span class=\"token punctuation\">.</span><span class=\"token function\">front</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">,</span></span><span class=\"code-line\" id=\"L31\" data-line=\"31\">                     <span class=\"token class-name\">SunLight</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">fromAngles</span><span class=\"token punctuation\">(</span><span class=\"token number\">45.0f</span><span class=\"token punctuation\">,</span> <span class=\"token number\">65.0f</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">,</span> rgb<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L32\" data-line=\"32\">    std<span class=\"token double-colon punctuation\">::</span>cout <span class=\"token operator\">&lt;&lt;</span> stats<span class=\"token punctuation\">.</span>decodedGaussians <span class=\"token operator\">&lt;&lt;</span> <span class=\"token char\">'\\n'</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L33\" data-line=\"33\">    <span class=\"token keyword\">return</span> <span class=\"token function\">writePpm</span><span class=\"token punctuation\">(</span><span class=\"token string\">\"build/tree.ppm\"</span><span class=\"token punctuation\">,</span> <span class=\"token number\">512</span><span class=\"token punctuation\">,</span> <span class=\"token number\">512</span><span class=\"token punctuation\">,</span> rgb<span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token operator\">?</span> <span class=\"token number\">0</span> <span class=\"token operator\">:</span> <span class=\"token number\">4</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L34\" data-line=\"34\"><span class=\"token punctuation\">}</span></span></code></pre></div><h2 id=\"reuse\">Reuse a session<a class=\"heading-anchor\" href=\"#/en/cpu/reuse\" aria-label=\"Link to Reuse a session\">#</a></h2><p>Call <code>addAsset</code> once per asset. Reuse its returned ID for each <code>NgsInstance</code> and vary <code>localToWorld</code>. A positive <code>lodBias</code> favors finer levels. The indices cease to be valid when you call <code>clearAssets()</code>.</p>\n<p>For a fixed camera, call <code>relightPbrBuffer</code> again with another <code>SunLight</code>. Recompute any sun-dependent shadows. When the camera moves, render a fresh G-buffer so that visibility and level selection update.</p>\n<h2 id=\"buffers\">Inspect materials<a class=\"heading-anchor\" href=\"#/en/cpu/buffers\" aria-label=\"Link to Inspect materials\">#</a></h2><p>Compare the unlit color with the world-space normal visualization. Look at surface orientation before adjusting the light. The benchmark maps each normal component from −1…1 to 0…1 for display.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"material\" data-config=\"{&quot;id&quot;:&quot;material&quot;,&quot;src&quot;:&quot;assets/cyngs_albedo.png&quot;,&quot;compare&quot;:&quot;assets/cyngs_normals.png&quot;,&quot;labels&quot;:[&quot;Albedo&quot;,&quot;Normals&quot;],&quot;alt&quot;:&quot;Tree albedo and world-space normals&quot;,&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyngs_albedo.png\" alt=\"Tree albedo and world-space normals\" loading=\"lazy\" decoding=\"async\"></figure>",
+      "text": "Produce a 512 × 512 preview # Bake the sample tree , link cyngs::core as in the CMake example , and run the executable from the CyNGS directory. It prints the number of decoded Gaussians and writes a binary PPM file. cpp Copy # include <cyngs/core/cpu_session.hpp> # include <cyngs/core/mesh.hpp> # include <cyngs/core/ppm.hpp> # include <cyngs/core/serializer.hpp> # include <array> # include <iostream> # include <utility> # include <vector> int main ( ) { using namespace cyngs ; auto loaded = loadAssetFromFile ( \"build/tree.cyngs\" ) ; if ( ! loaded . ok ( ) ) { std :: cerr << loaded . status ( ) . message << '\\n' ; return 1 ; } CpuNgsSession session ; auto id = session . addAsset ( std :: move ( loaded . value ( ) ) ) ; if ( ! id . ok ( ) ) return 2 ; auto cameras = buildOrbitalCameras ( session . asset ( id . value ( ) ) . localBounds , 1 , 512 , 512 ) ; std :: array < NgsInstance , 1 > instances { } ; instances [ 0 ] . assetId = id . value ( ) ; PbrFrameBuffer gbuffer ; CpuRenderStats stats { } ; auto status = session . renderGbuffer ( instances , cameras . front ( ) , RenderPath :: SortedAlphaSplat , 0 , gbuffer , { } , & stats ) ; if ( ! status . ok ( ) ) return 3 ; std :: vector < Vec3 > rgb ; relightPbrBuffer ( gbuffer , cameras . front ( ) , SunLight :: fromAngles ( 45.0f , 65.0f ) , rgb ) ; std :: cout << stats . decodedGaussians << '\\n' ; return writePpm ( \"build/tree.ppm\" , 512 , 512 , rgb ) . ok ( ) ? 0 : 4 ; } Reuse a session # Call addAsset once per asset. Reuse its returned ID for each NgsInstance and vary localToWorld . A positive lodBias favors finer levels. The indices cease to be valid when you call clearAssets() . For a fixed camera, call relightPbrBuffer again with another SunLight . Recompute any sun-dependent shadows. When the camera moves, render a fresh G-buffer so that visibility and level selection update. Inspect materials # Compare the unlit color with the world-space normal visualization. Look at surface orientation before adjusting the light. The benchmark maps each normal component from −1…1 to 0…1 for display. #include <cyngs/core/cpu_session.hpp> #include <cyngs/core/mesh.hpp> #include <cyngs/core/ppm.hpp> #include <cyngs/core/serializer.hpp> #include <array> #include <iostream> #include <utility> #include <vector> int main() { using namespace cyngs; auto loaded = loadAssetFromFile(\"build/tree.cyngs\"); if (!loaded.ok()) { std::cerr << loaded.status().message << '\\n'; return 1; } CpuNgsSession session; auto id = session.addAsset(std::move(loaded.value())); if (!id.ok()) return 2; auto cameras = buildOrbitalCameras(session.asset(id.value()).localBounds, 1, 512, 512); std::array<NgsInstance, 1> instances{}; instances[0].assetId = id.value(); PbrFrameBuffer gbuffer; CpuRenderStats stats{}; auto status = session.renderGbuffer(instances, cameras.front(), RenderPath::SortedAlphaSplat, 0, gbuffer, {}, &stats); if (!status.ok()) return 3; std::vector<Vec3> rgb; relightPbrBuffer(gbuffer, cameras.front(), SunLight::fromAngles(45.0f, 65.0f), rgb); std::cout << stats.decodedGaussians << '\\n'; return writePpm(\"build/tree.ppm\", 512, 512, rgb).ok() ? 0 : 4; }",
+      "headings": [
+        {
+          "id": "preview",
+          "text": "Produce a 512 × 512 preview",
+          "level": 2
+        },
+        {
+          "id": "reuse",
+          "text": "Reuse a session",
+          "level": 2
+        },
+        {
+          "id": "buffers",
+          "text": "Inspect materials",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8",
+        "L9",
+        "L10",
+        "L11",
+        "L12",
+        "L13",
+        "L14",
+        "L15",
+        "L16",
+        "L17",
+        "L18",
+        "L19",
+        "L20",
+        "L21",
+        "L22",
+        "L23",
+        "L24",
+        "L25",
+        "L26",
+        "L27",
+        "L28",
+        "L29",
+        "L30",
+        "L31",
+        "L32",
+        "L33",
+        "L34"
+      ],
+      "searchSections": [
+        {
+          "anchor": "preview",
+          "start": 30,
+          "end": 1444
+        },
+        {
+          "anchor": "reuse",
+          "start": 1463,
+          "end": 1862
+        },
+        {
+          "anchor": "buffers",
+          "start": 1883,
+          "end": 2076
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "#include <cyngs/core/cpu_session.hpp>\n#include <cyngs/core/mesh.hpp>\n#include <cyngs/core/ppm.hpp>\n#include <cyngs/core/serializer.hpp>\n#include <array>\n#include <iostream>\n#include <utility>\n#include <vector>\n\nint main() {\n    using namespace cyngs;\n    auto loaded = loadAssetFromFile(\"build/tree.cyngs\");\n    if (!loaded.ok()) {\n        std::cerr << loaded.status().message << '\\n';\n        return 1;\n    }\n    CpuNgsSession session;\n    auto id = session.addAsset(std::move(loaded.value()));\n    if (!id.ok()) return 2;\n    auto cameras = buildOrbitalCameras(session.asset(id.value()).localBounds,\n                                       1, 512, 512);\n    std::array<NgsInstance, 1> instances{};\n    instances[0].assetId = id.value();\n    PbrFrameBuffer gbuffer;\n    CpuRenderStats stats{};\n    auto status = session.renderGbuffer(instances, cameras.front(),\n        RenderPath::SortedAlphaSplat, 0, gbuffer, {}, &stats);\n    if (!status.ok()) return 3;\n    std::vector<Vec3> rgb;\n    relightPbrBuffer(gbuffer, cameras.front(),\n                     SunLight::fromAngles(45.0f, 65.0f), rgb);\n    std::cout << stats.decodedGaussians << '\\n';\n    return writePpm(\"build/tree.ppm\", 512, 512, rgb).ok() ? 0 : 4;\n}",
+      "assets": [
+        "assets/cyngs_albedo.png",
+        "assets/cyngs_normals.png"
+      ],
+      "links": [
+        "#/en/bake/first",
+        "#/en/build/link"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "format",
+      "title": "The .cyngs file",
+      "description": "Choose a storage format and verify an asset before rendering.",
+      "section": "Integration",
+      "parent": "cpu",
+      "order": 7,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"io\">Save and load<a class=\"heading-anchor\" href=\"#/en/format/io\" aria-label=\"Link to Save and load\">#</a></h2><p>Include <code>&lt;cyngs/core/serializer.hpp&gt;</code> and link <code>cyngs::core</code>. Use <code>serializeAsset</code> and <code>deserializeAsset</code> for memory buffers or <code>saveAssetToFile</code> and <code>loadAssetFromFile</code> for paths. Check the returned status before accessing a value. The default save uses FP16 decoder weights. Set <code>CyngsSaveOptions::embedFp32DecoderWeights</code> when you also need full precision.</p>\n<h2 id=\"sections\">Read the v1 layout<a class=\"heading-anchor\" href=\"#/en/format/sections\" aria-label=\"Link to Read the v1 layout\">#</a></h2><p>A 64-byte header stores the magic, version, flags, total size and checksums. Four 32-byte table entries identify the sections. All values use little-endian order and section starts align to 64 bytes.</p>\n<table>\n<thead>\n<tr>\n<th>Tag</th>\n<th>Size</th>\n<th>Contents</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>META</code></td>\n<td>68 bytes plus the name</td>\n<td>Decoder configuration, bounds, counts and asset name</td>\n</tr>\n<tr>\n<td><code>LODS</code></td>\n<td>24 bytes per level</td>\n<td>Anchor range, projected size thresholds and opacity scale</td>\n</tr>\n<tr>\n<td><code>ANCR</code></td>\n<td>36 bytes per anchor</td>\n<td>Position, base scales, level radius and 16 bytes of features</td>\n</tr>\n<tr>\n<td><code>CNNL</code></td>\n<td>Variable</td>\n<td>Serialized CyNNL decoder</td>\n</tr>\n</tbody></table>\n<p><code>Fp16x8</code> uses eight half-precision features. <code>Int8x16</code> stores sixteen quantized features within the same record size. GPU upload expands the records to <code>GpuAnchor</code>. Do not copy the on-disk bytes directly into a shader buffer.</p>\n<h2 id=\"integrity\">Check a transfer<a class=\"heading-anchor\" href=\"#/en/format/integrity\" aria-label=\"Link to Check a transfer\">#</a></h2><p>The reader checks CRC32 for the header, payload and sections. If the file fails to load, log <code>status().message</code>, compare its size with the source copy and repeat the transfer before trying to rebake. The file size limit is 512 MiB.</p>\n",
+      "text": "Save and load # Include <cyngs/core/serializer.hpp> and link cyngs::core . Use serializeAsset and deserializeAsset for memory buffers or saveAssetToFile and loadAssetFromFile for paths. Check the returned status before accessing a value. The default save uses FP16 decoder weights. Set CyngsSaveOptions::embedFp32DecoderWeights when you also need full precision. Read the v1 layout # A 64-byte header stores the magic, version, flags, total size and checksums. Four 32-byte table entries identify the sections. All values use little-endian order and section starts align to 64 bytes. Tag Size Contents META 68 bytes plus the name Decoder configuration, bounds, counts and asset name LODS 24 bytes per level Anchor range, projected size thresholds and opacity scale ANCR 36 bytes per anchor Position, base scales, level radius and 16 bytes of features CNNL Variable Serialized CyNNL decoder Fp16x8 uses eight half-precision features. Int8x16 stores sixteen quantized features within the same record size. GPU upload expands the records to GpuAnchor . Do not copy the on-disk bytes directly into a shader buffer. Check a transfer # The reader checks CRC32 for the header, payload and sections. If the file fails to load, log status().message , compare its size with the source copy and repeat the transfer before trying to rebake. The file size limit is 512 MiB.",
+      "headings": [
+        {
+          "id": "io",
+          "text": "Save and load",
+          "level": 2
+        },
+        {
+          "id": "sections",
+          "text": "Read the v1 layout",
+          "level": 2
+        },
+        {
+          "id": "integrity",
+          "text": "Check a transfer",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "io",
+          "start": 16,
+          "end": 362
+        },
+        {
+          "anchor": "sections",
+          "start": 384,
+          "end": 1110
+        },
+        {
+          "anchor": "integrity",
+          "start": 1130,
+          "end": 1360
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "overview",
+      "title": "From mesh to light",
+      "description": "Bake a mesh once, place instances and change the sun at render time.",
+      "section": "Getting started",
+      "order": 1,
+      "revision": "1",
+      "locale": "en",
+      "html": "<p>CyNGS turns a triangle mesh into a set of 3D anchors and a small CyNNL network. Each visible anchor expands into several oriented Gaussians. In PBR mode the decoder supplies albedo, normal, roughness, opacity and translucency. You can move the sun without baking the tree again.</p>\n<h2 id=\"start\">Choose a workflow<a class=\"heading-anchor\" href=\"#/en/overview/start\" aria-label=\"Link to Choose a workflow\">#</a></h2><ul>\n<li><strong>First run</strong> — <a href=\"#/en/build/cpu\">Build the CPU tools</a> and <a href=\"#/en/bake/first\">bake a procedural tree</a>. You need neither a GPU nor an input file.</li>\n<li><strong>Renderer integration</strong> — <a href=\"#/en/cpu/preview\">Produce a PPM image in C++</a>, then <a href=\"#/en/vulkan/record\">record the Vulkan frame</a>.</li>\n<li><strong>Quality and cost</strong> — <a href=\"#/en/render/paths\">Compare rendering paths</a> and inspect the <a href=\"#/en/format/sections\">asset layout</a>.</li>\n</ul>\n<h2 id=\"light\">Move the sun<a class=\"heading-anchor\" href=\"#/en/overview/light\" aria-label=\"Link to Move the sun\">#</a></h2><p>Drag the divider across the crown. The camera and tree stay fixed. Only the sun angles change, from 45° azimuth and 65° elevation to 215° and 12°. Look for light passing through the leaves.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"sun\" data-config=\"{&quot;id&quot;:&quot;sun&quot;,&quot;src&quot;:&quot;assets/cyngs_relight_noon.png&quot;,&quot;compare&quot;:&quot;assets/cyngs_relight_sunset.png&quot;,&quot;alt&quot;:&quot;The same tree lit by a high sun and a low sun&quot;,&quot;labels&quot;:[&quot;High sun&quot;,&quot;Low sun&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyngs_relight_noon.png\" alt=\"The same tree lit by a high sun and a low sun\" loading=\"lazy\" decoding=\"async\"></figure><p>These views come from the <a href=\"#/en/render/capture\">Vulkan benchmark</a> with sorted splats and 3DGRT shadows. The short CPU exercise uses fewer anchors to keep the first run quick.</p>\n",
+      "text": "CyNGS turns a triangle mesh into a set of 3D anchors and a small CyNNL network. Each visible anchor expands into several oriented Gaussians. In PBR mode the decoder supplies albedo, normal, roughness, opacity and translucency. You can move the sun without baking the tree again. Choose a workflow # First run — Build the CPU tools and bake a procedural tree . You need neither a GPU nor an input file. Renderer integration — Produce a PPM image in C++ , then record the Vulkan frame . Quality and cost — Compare rendering paths and inspect the asset layout . Move the sun # Drag the divider across the crown. The camera and tree stay fixed. Only the sun angles change, from 45° azimuth and 65° elevation to 215° and 12°. Look for light passing through the leaves. These views come from the Vulkan benchmark with sorted splats and 3DGRT shadows. The short CPU exercise uses fewer anchors to keep the first run quick.",
+      "headings": [
+        {
+          "id": "start",
+          "text": "Choose a workflow",
+          "level": 2
+        },
+        {
+          "id": "light",
+          "text": "Move the sun",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "start",
+          "start": 299,
+          "end": 558
+        },
+        {
+          "anchor": "light",
+          "start": 574,
+          "end": 915
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [
+        "assets/cyngs_relight_noon.png",
+        "assets/cyngs_relight_sunset.png"
+      ],
+      "links": [
+        "#/en/build/cpu",
+        "#/en/bake/first",
+        "#/en/cpu/preview",
+        "#/en/vulkan/record",
+        "#/en/render/paths",
+        "#/en/format/sections",
+        "#/en/render/capture"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "render",
+      "title": "Compare rendering paths",
+      "description": "Choose a rasterizer, evaluate detail at distance and export a reference view.",
+      "section": "Integration",
+      "parent": "vulkan",
+      "order": 6,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"paths\">Select a path<a class=\"heading-anchor\" href=\"#/en/render/paths\" aria-label=\"Link to Select a path\">#</a></h2><table>\n<thead>\n<tr>\n<th><code>RenderPath</code></th>\n<th>How it forms a pixel</th>\n<th>When to try it</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>SortedAlphaSplat</code></td>\n<td>Projects ellipses, sorts tile and depth keys, then composites in 16 × 16 tiles.</td>\n<td>Start here for a repeatable reference. Budget memory for tile pairs.</td>\n</tr>\n<tr>\n<td><code>StochasticSplat</code></td>\n<td>Samples coverage and resolves depth without sorting.</td>\n<td>Compare when radix sorting is costly. Advance <code>frameIndex</code> and accumulate frames in the host to reduce noise.</td>\n</tr>\n<tr>\n<td><code>RayQuery3DGRT</code></td>\n<td>Evaluates the response along a ray through each candidate ellipsoid.</td>\n<td>Compare primary visibility at low resolution before increasing the pixel count.</td>\n</tr>\n</tbody></table>\n<p>You can also turn on <code>enableShadows3DGRT</code> independently of the primary path. For custom Slang code, import <code>cyngs</code> and <code>cyngs_ray</code> from <code>shaders/public</code> and use <code>cyngsEvalRayGaussian</code> to evaluate one Gaussian along a ray.</p>\n<h2 id=\"lod\">Inspect distance transitions<a class=\"heading-anchor\" href=\"#/en/render/lod\" aria-label=\"Link to Inspect distance transitions\">#</a></h2><p>CyNGS selects levels from the projected size of each instance. Nearby objects use more anchors. The transition blends levels and the projection filter broadens small footprints while compensating opacity. These views use distances of 20, 80 and 250 metres with the same field of view.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"distance\" data-config=\"{&quot;id&quot;:&quot;distance&quot;,&quot;src&quot;:&quot;assets/cyngs_lod_distances.png&quot;,&quot;alt&quot;:&quot;Tree at 20, 80 and 250 metres from left to right&quot;,&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyngs_lod_distances.png\" alt=\"Tree at 20, 80 and 250 metres from left to right\" loading=\"lazy\" decoding=\"async\"></figure><h2 id=\"capture\">Capture images<a class=\"heading-anchor\" href=\"#/en/render/capture\" aria-label=\"Link to Capture images\">#</a></h2><p>Use the <a href=\"#/en/build/vk\">Vulkan build</a>. The benchmark bakes the procedural tree, rock and arch, then measures a forest at 1080p and 1440p. Set <code>--device</code> to part of the device name to select a GPU.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">./build/vk-release/cyngs-bench --dump-images dumps/images --save-assets dumps/assets <span class=\"token parameter variable\">--iters</span> <span class=\"token number\">180</span></span></code></pre></div><p>Compare <code>mesh_gt_tree.ppm</code> with <code>cyngs_relight_noon.ppm</code>. Inspect the trunk edge and canopy. The Gaussian image includes 3DGRT shadows, so shading differs as well as geometry.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"reference\" data-config=\"{&quot;id&quot;:&quot;reference&quot;,&quot;src&quot;:&quot;assets/mesh_gt_tree.png&quot;,&quot;compare&quot;:&quot;assets/cyngs_relight_noon.png&quot;,&quot;alt&quot;:&quot;Triangle mesh and the resulting Gaussian representation&quot;,&quot;labels&quot;:[&quot;Mesh&quot;,&quot;Gaussians&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/mesh_gt_tree.png\" alt=\"Triangle mesh and the resulting Gaussian representation\" loading=\"lazy\" decoding=\"async\"></figure><p>The forest image below uses 1,000 instances, sorted alpha, ground depth and shadows. For timing comparisons, keep the same <code>--forest-count</code>, <code>--warmup</code> and <code>--frames</code>. Examine the sort, raster and shadow columns separately.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"forest\" data-config=\"{&quot;id&quot;:&quot;forest&quot;,&quot;src&quot;:&quot;assets/cyngs_forest_1000_sorted.png&quot;,&quot;alt&quot;:&quot;A thousand instances of a single baked tree on a ground plane&quot;,&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyngs_forest_1000_sorted.png\" alt=\"A thousand instances of a single baked tree on a ground plane\" loading=\"lazy\" decoding=\"async\"></figure>",
+      "text": "Select a path # RenderPath How it forms a pixel When to try it SortedAlphaSplat Projects ellipses, sorts tile and depth keys, then composites in 16 × 16 tiles. Start here for a repeatable reference. Budget memory for tile pairs. StochasticSplat Samples coverage and resolves depth without sorting. Compare when radix sorting is costly. Advance frameIndex and accumulate frames in the host to reduce noise. RayQuery3DGRT Evaluates the response along a ray through each candidate ellipsoid. Compare primary visibility at low resolution before increasing the pixel count. You can also turn on enableShadows3DGRT independently of the primary path. For custom Slang code, import cyngs and cyngs_ray from shaders/public and use cyngsEvalRayGaussian to evaluate one Gaussian along a ray. Inspect distance transitions # CyNGS selects levels from the projected size of each instance. Nearby objects use more anchors. The transition blends levels and the projection filter broadens small footprints while compensating opacity. These views use distances of 20, 80 and 250 metres with the same field of view. Capture images # Use the Vulkan build . The benchmark bakes the procedural tree, rock and arch, then measures a forest at 1080p and 1440p. Set --device to part of the device name to select a GPU. sh Copy ./build/vk-release/cyngs-bench --dump-images dumps/images --save-assets dumps/assets --iters 180 Compare mesh_gt_tree.ppm with cyngs_relight_noon.ppm . Inspect the trunk edge and canopy. The Gaussian image includes 3DGRT shadows, so shading differs as well as geometry. The forest image below uses 1,000 instances, sorted alpha, ground depth and shadows. For timing comparisons, keep the same --forest-count , --warmup and --frames . Examine the sort, raster and shadow columns separately. ./build/vk-release/cyngs-bench --dump-images dumps/images --save-assets dumps/assets --iters 180",
+      "headings": [
+        {
+          "id": "paths",
+          "text": "Select a path",
+          "level": 2
+        },
+        {
+          "id": "lod",
+          "text": "Inspect distance transitions",
+          "level": 2
+        },
+        {
+          "id": "capture",
+          "text": "Capture images",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "paths",
+          "start": 16,
+          "end": 780
+        },
+        {
+          "anchor": "lod",
+          "start": 812,
+          "end": 1096
+        },
+        {
+          "anchor": "capture",
+          "start": 1114,
+          "end": 1790
+        }
+      ],
+      "languages": [
+        "bash"
+      ],
+      "code": "./build/vk-release/cyngs-bench --dump-images dumps/images --save-assets dumps/assets --iters 180",
+      "assets": [
+        "assets/cyngs_lod_distances.png",
+        "assets/mesh_gt_tree.png",
+        "assets/cyngs_relight_noon.png",
+        "assets/cyngs_forest_1000_sorted.png"
+      ],
+      "links": [
+        "#/en/build/vk"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting",
+      "description": "Diagnose configuration, GPU loading and rendering problems.",
+      "section": "Support",
+      "order": 8,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"cmake\">CMake cannot find CyNNL<a class=\"heading-anchor\" href=\"#/en/troubleshooting/cmake\" aria-label=\"Link to CMake cannot find CyNNL\">#</a></h2><p>Verify that <code>../CyNNL/CMakeLists.txt</code> declares version 0.4.0 or later. Run the preset from the CyNGS root. If you have moved the dependency, pass a quoted <code>&quot;-DCYNNL_DIR=/absolute/path/to/CyNNL&quot;</code>. The configure log should identify CyNGS and the expected CyNNL directory.</p>\n<h2 id=\"backend\">The report says CPU<a class=\"heading-anchor\" href=\"#/en/troubleshooting/backend\" aria-label=\"Link to The report says CPU\">#</a></h2><p><code>auto</code> can fall back to the CPU. Build <code>vk-release</code>, try <code>--backend gpu</code> and read the first error. Check the Vulkan driver and compute device. If the message names missing SPIR-V, <a href=\"#/en/vulkan/external\">supply the programs in the context</a> or use the embedded build.</p>\n<h2 id=\"visibility\">No splats appear<a class=\"heading-anchor\" href=\"#/en/troubleshooting/visibility\" aria-label=\"Link to No splats appear\">#</a></h2><p>Start with one identity instance, a camera looking at the asset&#39;s bounds and opaque scene depth disabled. Check <code>CpuRenderStats::visibleInstances</code> or <code>readVisibleAnchorCount</code> after completion. If those counts are positive, inspect the G-buffer before relighting and check your depth convention.</p>\n<h2 id=\"appearance\">The surface looks flat or noisy<a class=\"heading-anchor\" href=\"#/en/troubleshooting/appearance\" aria-label=\"Link to The surface looks flat or noisy\">#</a></h2><p>The <a href=\"#/en/bake/obj\">OBJ importer</a> uses a uniform material. Compare the albedo and normal views to check the input. If noise appears only with stochastic rendering, advance the frame index and check temporal accumulation against <code>SortedAlphaSplat</code>. To isolate shadow cost, repeat the same view with <code>enableShadows3DGRT</code> cleared.</p>\n",
+      "text": "CMake cannot find CyNNL # Verify that ../CyNNL/CMakeLists.txt declares version 0.4.0 or later. Run the preset from the CyNGS root. If you have moved the dependency, pass a quoted \"-DCYNNL_DIR=/absolute/path/to/CyNNL\" . The configure log should identify CyNGS and the expected CyNNL directory. The report says CPU # auto can fall back to the CPU. Build vk-release , try --backend gpu and read the first error. Check the Vulkan driver and compute device. If the message names missing SPIR-V, supply the programs in the context or use the embedded build. No splats appear # Start with one identity instance, a camera looking at the asset's bounds and opaque scene depth disabled. Check CpuRenderStats::visibleInstances or readVisibleAnchorCount after completion. If those counts are positive, inspect the G-buffer before relighting and check your depth convention. The surface looks flat or noisy # The OBJ importer uses a uniform material. Compare the albedo and normal views to check the input. If noise appears only with stochastic rendering, advance the frame index and check temporal accumulation against SortedAlphaSplat . To isolate shadow cost, repeat the same view with enableShadows3DGRT cleared.",
+      "headings": [
+        {
+          "id": "cmake",
+          "text": "CMake cannot find CyNNL",
+          "level": 2
+        },
+        {
+          "id": "backend",
+          "text": "The report says CPU",
+          "level": 2
+        },
+        {
+          "id": "visibility",
+          "text": "No splats appear",
+          "level": 2
+        },
+        {
+          "id": "appearance",
+          "text": "The surface looks flat or noisy",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "cmake",
+          "start": 26,
+          "end": 292
+        },
+        {
+          "anchor": "backend",
+          "start": 315,
+          "end": 551
+        },
+        {
+          "anchor": "visibility",
+          "start": 571,
+          "end": 861
+        },
+        {
+          "anchor": "appearance",
+          "start": 896,
+          "end": 1203
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/en/vulkan/external",
+        "#/en/bake/obj"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "vulkan",
+      "title": "Integrate Vulkan",
+      "description": "Set up the CyNNL context, upload assets and record work into a command buffer.",
+      "section": "Integration",
+      "order": 5,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"context\">Create a session<a class=\"heading-anchor\" href=\"#/en/vulkan/context\" aria-label=\"Link to Create a session\">#</a></h2><ol>\n<li>Query CyNNL device requirements before creating the Vulkan device. Describe the enabled features, extensions, device and compute queue family in <code>cynnl::vk::ExternalVkContext</code>. The host owns the Vulkan handles.</li>\n<li>Call <code>cynnl::vk::VkContext::create(ext)</code>. Check <code>ok()</code> before using the context. Keep it and the device alive until all session work has finished.</li>\n<li>Include <code>&lt;cyngs/vk/session.hpp&gt;</code>. Set <code>VkNgsCreateInfo::decoderConfig</code> from the loaded asset. Size <code>maxWidth</code>, <code>maxHeight</code>, <code>maxInstances</code>, <code>maxVisibleAnchors</code> and <code>maxTileSplatPairs</code> for the view. Call <code>cyngs::vk::VkNgsSession::create(ctx, info)</code> and check the returned status.</li>\n</ol>\n<h2 id=\"record\">Record a frame<a class=\"heading-anchor\" href=\"#/en/vulkan/record\" aria-label=\"Link to Record a frame\">#</a></h2><p>Upload one asset per session with <code>uploadAsset(queue, pool, asset)</code>, then call <code>uploadInstances(queue, pool, instances)</code>. These helpers wait for completion. For asynchronous transfers, use <code>recordUploadAsset</code> and <code>recordUploadInstances</code>. Allocate at least <code>assetUploadStagingBytes(asset)</code> for the asset and keep each mapped staging range alive until its submission completes.</p>\n<p>When using frame slots, call <code>beginFrame(slot)</code> after the slot&#39;s previous submission has completed. With <code>session</code> ready and <code>cmd</code> recording, the following function body returns a status to the host.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cyngs<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span>VkNgsRenderParams frame<span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\">frame<span class=\"token punctuation\">.</span>camera <span class=\"token operator\">=</span> camera<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\">frame<span class=\"token punctuation\">.</span>sun <span class=\"token operator\">=</span> cyngs<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">SunLight</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">fromAngles</span><span class=\"token punctuation\">(</span><span class=\"token number\">45.0f</span><span class=\"token punctuation\">,</span> <span class=\"token number\">65.0f</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\">frame<span class=\"token punctuation\">.</span>path <span class=\"token operator\">=</span> cyngs<span class=\"token double-colon punctuation\">::</span>RenderPath<span class=\"token double-colon punctuation\">::</span>SortedAlphaSplat<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\">frame<span class=\"token punctuation\">.</span>instanceCount <span class=\"token operator\">=</span> <span class=\"token generic-function\"><span class=\"token function\">static_cast</span><span class=\"token generic class-name\"><span class=\"token operator\">&lt;</span><span class=\"token keyword\">uint32_t</span><span class=\"token operator\">></span></span></span><span class=\"token punctuation\">(</span>instances<span class=\"token punctuation\">.</span><span class=\"token function\">size</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\">frame<span class=\"token punctuation\">.</span>enableShadows3DGRT <span class=\"token operator\">=</span> <span class=\"token boolean\">true</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\"><span class=\"token keyword\">return</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">recordRender</span><span class=\"token punctuation\">(</span>cmd<span class=\"token punctuation\">,</span> frame<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span></code></pre></div><p>Supply a nonempty instance list. Only enable <code>hasOpaqueSceneDepth</code> after uploading a matching depth buffer with <code>uploadOpaqueSceneDepth</code>. Submit the command buffer and synchronize the compute writes before sampling <code>outputHdrRgbBuffer()</code>. Use <code>downloadLitImage</code> for a synchronous inspection.</p>\n<h2 id=\"external\">Supply external SPIR-V<a class=\"heading-anchor\" href=\"#/en/vulkan/external\" aria-label=\"Link to Supply external SPIR-V\">#</a></h2><p>Build and test the <code>vk-noembed</code> preset in place of <code>vk-release</code>. Keep the 29 CyNGS programs together. In a function returning a status, a CyNNL <code>HeadlessHost</code> can provide the device for a second context.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">cyngs<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span>SpirvLibrary programs<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"><span class=\"token keyword\">auto</span> loaded <span class=\"token operator\">=</span> programs<span class=\"token punctuation\">.</span><span class=\"token function\">loadDirectory</span><span class=\"token punctuation\">(</span><span class=\"token string\">\"build/vk-noembed/src/vk/spirv\"</span><span class=\"token punctuation\">,</span> <span class=\"token boolean\">true</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>loaded<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> loaded<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\"><span class=\"token keyword\">auto</span> ext <span class=\"token operator\">=</span> host<span class=\"token punctuation\">.</span><span class=\"token function\">externalContext</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\">ext<span class=\"token punctuation\">.</span>shaderSource <span class=\"token operator\">=</span> <span class=\"token operator\">&amp;</span>programs<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L6\" data-line=\"6\"><span class=\"token keyword\">auto</span> context <span class=\"token operator\">=</span> cynnl<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">VkContext</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span>ext<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L7\" data-line=\"7\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>context<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> context<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span></code></pre></div><p>Keep <code>programs</code> alive while using this context. Create the session and call <code>cyngs::vk::bakeMeshGpu</code> with <code>context.value()</code>. Providing only <code>VkNgsCreateInfo::shaderSource</code> covers the renderer. The GPU baker reads the context&#39;s source. Use <code>vk-release</code> for the standalone GPU baker and benchmark, which create their own hosts.</p>\n",
+      "text": "Create a session # Query CyNNL device requirements before creating the Vulkan device. Describe the enabled features, extensions, device and compute queue family in cynnl::vk::ExternalVkContext . The host owns the Vulkan handles. Call cynnl::vk::VkContext::create(ext) . Check ok() before using the context. Keep it and the device alive until all session work has finished. Include <cyngs/vk/session.hpp> . Set VkNgsCreateInfo::decoderConfig from the loaded asset. Size maxWidth , maxHeight , maxInstances , maxVisibleAnchors and maxTileSplatPairs for the view. Call cyngs::vk::VkNgsSession::create(ctx, info) and check the returned status. Record a frame # Upload one asset per session with uploadAsset(queue, pool, asset) , then call uploadInstances(queue, pool, instances) . These helpers wait for completion. For asynchronous transfers, use recordUploadAsset and recordUploadInstances . Allocate at least assetUploadStagingBytes(asset) for the asset and keep each mapped staging range alive until its submission completes. When using frame slots, call beginFrame(slot) after the slot's previous submission has completed. With session ready and cmd recording, the following function body returns a status to the host. cpp Copy cyngs :: vk :: VkNgsRenderParams frame { } ; frame . camera = camera ; frame . sun = cyngs :: SunLight :: fromAngles ( 45.0f , 65.0f ) ; frame . path = cyngs :: RenderPath :: SortedAlphaSplat ; frame . instanceCount = static_cast < uint32_t > ( instances . size ( ) ) ; frame . enableShadows3DGRT = true ; return session . recordRender ( cmd , frame ) ; Supply a nonempty instance list. Only enable hasOpaqueSceneDepth after uploading a matching depth buffer with uploadOpaqueSceneDepth . Submit the command buffer and synchronize the compute writes before sampling outputHdrRgbBuffer() . Use downloadLitImage for a synchronous inspection. Supply external SPIR-V # Build and test the vk-noembed preset in place of vk-release . Keep the 29 CyNGS programs together. In a function returning a status, a CyNNL HeadlessHost can provide the device for a second context. cpp Copy cyngs :: vk :: SpirvLibrary programs ; auto loaded = programs . loadDirectory ( \"build/vk-noembed/src/vk/spirv\" , true ) ; if ( ! loaded . ok ( ) ) return loaded . status ( ) ; auto ext = host . externalContext ( ) ; ext . shaderSource = & programs ; auto context = cynnl :: vk :: VkContext :: create ( ext ) ; if ( ! context . ok ( ) ) return context . status ( ) ; Keep programs alive while using this context. Create the session and call cyngs::vk::bakeMeshGpu with context.value() . Providing only VkNgsCreateInfo::shaderSource covers the renderer. The GPU baker reads the context's source. Use vk-release for the standalone GPU baker and benchmark, which create their own hosts. cyngs::vk::VkNgsRenderParams frame{}; frame.camera = camera; frame.sun = cyngs::SunLight::fromAngles(45.0f, 65.0f); frame.path = cyngs::RenderPath::SortedAlphaSplat; frame.instanceCount = static_cast<uint32_t>(instances.size()); frame.enableShadows3DGRT = true; return session.recordRender(cmd, frame); cyngs::vk::SpirvLibrary programs; auto loaded = programs.loadDirectory(\"build/vk-noembed/src/vk/spirv\", true); if (!loaded.ok()) return loaded.status(); auto ext = host.externalContext(); ext.shaderSource = &programs; auto context = cynnl::vk::VkContext::create(ext); if (!context.ok()) return context.status();",
+      "headings": [
+        {
+          "id": "context",
+          "text": "Create a session",
+          "level": 2
+        },
+        {
+          "id": "record",
+          "text": "Record a frame",
+          "level": 2
+        },
+        {
+          "id": "external",
+          "text": "Supply external SPIR-V",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5",
+        "code-2-L6",
+        "code-2-L7"
+      ],
+      "searchSections": [
+        {
+          "anchor": "context",
+          "start": 19,
+          "end": 639
+        },
+        {
+          "anchor": "record",
+          "start": 657,
+          "end": 1868
+        },
+        {
+          "anchor": "external",
+          "start": 1894,
+          "end": 2785
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "cyngs::vk::VkNgsRenderParams frame{};\nframe.camera = camera;\nframe.sun = cyngs::SunLight::fromAngles(45.0f, 65.0f);\nframe.path = cyngs::RenderPath::SortedAlphaSplat;\nframe.instanceCount = static_cast<uint32_t>(instances.size());\nframe.enableShadows3DGRT = true;\nreturn session.recordRender(cmd, frame);\ncyngs::vk::SpirvLibrary programs;\nauto loaded = programs.loadDirectory(\"build/vk-noembed/src/vk/spirv\", true);\nif (!loaded.ok()) return loaded.status();\nauto ext = host.externalContext();\next.shaderSource = &programs;\nauto context = cynnl::vk::VkContext::create(ext);\nif (!context.ok()) return context.status();",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "bake",
+      "title": "Convertir un maillage",
+      "description": "Traiter un exemple ou un fichier OBJ et interpréter les indicateurs de qualité.",
+      "section": "Prise en main",
+      "parent": "overview",
+      "order": 3,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"first\">Créer un petit arbre<a class=\"heading-anchor\" href=\"#/fr/bake/first\" aria-label=\"Lien vers Créer un petit arbre\">#</a></h2><p>Après la <a href=\"#/fr/build/cpu\">compilation CPU</a>, lancez cette commande depuis la racine de CyNGS. Choisissez un dossier de sortie accessible en écriture.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">./build/cpu-release/cyngs-bake <span class=\"token parameter variable\">--input</span> tree <span class=\"token parameter variable\">--output</span> build/tree.cyngs <span class=\"token parameter variable\">--backend</span> cpu <span class=\"token parameter variable\">--anchors</span> <span class=\"token number\">64</span> <span class=\"token parameter variable\">--preset</span> tiny <span class=\"token parameter variable\">--views</span> <span class=\"token number\">6</span> <span class=\"token parameter variable\">--res</span> <span class=\"token number\">64</span> <span class=\"token parameter variable\">--iters</span> <span class=\"token number\">12</span></span></code></pre></div><p>Vérifiez que <code>Backend</code> affiche <code>cpu</code> et que le rapport se termine par <code>Saved: build/tree.cyngs</code>. Les trois niveaux contiennent 64, 16 et 8 ancrages. À raison de quatre gaussiennes par ancrage, le rapport donne un maximum de 352 gaussiennes. Le moteur choisit les niveaux selon la taille projetée, ce qui fait varier le nombre visible.</p>\n<h2 id=\"options\">Régler la conversion<a class=\"heading-anchor\" href=\"#/fr/bake/options\" aria-label=\"Lien vers Régler la conversion\">#</a></h2><table>\n<thead>\n<tr>\n<th>Option</th>\n<th>Par défaut</th>\n<th>Effet</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>--input</code> / <code>--output</code></td>\n<td><code>tree</code> / <code>asset.cyngs</code></td>\n<td>Choisissez <code>tree</code>, <code>rock</code>, <code>arch</code> ou le chemin d’un OBJ. Changez de nom de sortie pour comparer plusieurs essais.</td>\n</tr>\n<tr>\n<td><code>--backend</code></td>\n<td><code>auto</code></td>\n<td>Tente un calcul sur GPU si possible, puis se replie sur le CPU. Utilisez <code>gpu</code> pour afficher directement les erreurs du GPU.</td>\n</tr>\n<tr>\n<td><code>--preset</code></td>\n<td><code>balanced</code></td>\n<td>Deux couches cachées de 32 neurones. <code>tiny</code> en utilise deux de 16.</td>\n</tr>\n<tr>\n<td><code>--anchors</code> / <code>--lods</code></td>\n<td>256 / 3</td>\n<td>Réglez le nombre d’ancrages au niveau le plus fin et le nombre de niveaux. Par défaut, on obtient 256, 64 et 16 ancrages.</td>\n</tr>\n<tr>\n<td><code>--children</code></td>\n<td>4</td>\n<td>Choisissez 4 ou 8 gaussiennes par ancrage. Leur nombre influe sur le coût du décodage et de la rastérisation.</td>\n</tr>\n<tr>\n<td><code>--views</code> / <code>--res</code></td>\n<td>24 / 128</td>\n<td>Définissez le nombre de caméras et la largeur en pixels de chaque vue carrée d’entraînement.</td>\n</tr>\n<tr>\n<td><code>--iters</code></td>\n<td>250</td>\n<td>Fixez le nombre d’étapes d’optimisation. Ajoutez <code>--verbose</code> pour suivre la fonction de perte.</td>\n</tr>\n<tr>\n<td><code>--shading</code></td>\n<td><code>pbr</code></td>\n<td>Utilisez PBR pour l’éclairage dynamique. <code>sh1</code> et <code>sh2</code> sélectionnent les harmoniques sphériques de degrés 1 et 2.</td>\n</tr>\n</tbody></table>\n<h2 id=\"obj\">Importer la géométrie<a class=\"heading-anchor\" href=\"#/fr/bake/obj\" aria-label=\"Lien vers Importer la géométrie\">#</a></h2><div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">./build/cpu-release/cyngs-bake <span class=\"token parameter variable\">--input</span> arch.obj <span class=\"token parameter variable\">--output</span> build/arch.cyngs <span class=\"token parameter variable\">--backend</span> cpu</span></code></pre></div><p>Le lecteur OBJ gère les sommets, les normales et les faces. Il triangule les polygones en éventail et applique un matériau uniforme. Pour régler la couleur, la rugosité et la translucidité par sommet, remplissez un <code>PbrMesh</code> puis appelez <code>bakeMesh(mesh, config, &amp;report)</code> depuis <code>&lt;cyngs/bake/baker.hpp&gt;</code>. Vérifiez le résultat avant d’appeler <code>saveAssetToFile</code>.</p>\n<h2 id=\"quality\">Lire le rapport<a class=\"heading-anchor\" href=\"#/fr/bake/quality\" aria-label=\"Lien vers Lire le rapport\">#</a></h2><p>Comparez les essais à distance et résolution identiques. Un PSNR d’albédo et un SSIM plus élevés indiquent une meilleure reproduction des couleurs. Le PSNR de l’alpha évalue la silhouette. Une erreur angulaire plus faible indique des normales plus proches de la référence. Le taux de compression compare les données du maillage au fichier sérialisé. Examinez le contour sur une <a href=\"#/fr/render/capture\">vue rendue</a> avant d’augmenter le nombre d’itérations.</p>\n",
+      "text": "Créer un petit arbre # Après la compilation CPU , lancez cette commande depuis la racine de CyNGS. Choisissez un dossier de sortie accessible en écriture. sh Copier ./build/cpu-release/cyngs-bake --input tree --output build/tree.cyngs --backend cpu --anchors 64 --preset tiny --views 6 --res 64 --iters 12 Vérifiez que Backend affiche cpu et que le rapport se termine par Saved: build/tree.cyngs . Les trois niveaux contiennent 64, 16 et 8 ancrages. À raison de quatre gaussiennes par ancrage, le rapport donne un maximum de 352 gaussiennes. Le moteur choisit les niveaux selon la taille projetée, ce qui fait varier le nombre visible. Régler la conversion # Option Par défaut Effet --input / --output tree / asset.cyngs Choisissez tree , rock , arch ou le chemin d’un OBJ. Changez de nom de sortie pour comparer plusieurs essais. --backend auto Tente un calcul sur GPU si possible, puis se replie sur le CPU. Utilisez gpu pour afficher directement les erreurs du GPU. --preset balanced Deux couches cachées de 32 neurones. tiny en utilise deux de 16. --anchors / --lods 256 / 3 Réglez le nombre d’ancrages au niveau le plus fin et le nombre de niveaux. Par défaut, on obtient 256, 64 et 16 ancrages. --children 4 Choisissez 4 ou 8 gaussiennes par ancrage. Leur nombre influe sur le coût du décodage et de la rastérisation. --views / --res 24 / 128 Définissez le nombre de caméras et la largeur en pixels de chaque vue carrée d’entraînement. --iters 250 Fixez le nombre d’étapes d’optimisation. Ajoutez --verbose pour suivre la fonction de perte. --shading pbr Utilisez PBR pour l’éclairage dynamique. sh1 et sh2 sélectionnent les harmoniques sphériques de degrés 1 et 2. Importer la géométrie # sh Copier ./build/cpu-release/cyngs-bake --input arch.obj --output build/arch.cyngs --backend cpu Le lecteur OBJ gère les sommets, les normales et les faces. Il triangule les polygones en éventail et applique un matériau uniforme. Pour régler la couleur, la rugosité et la translucidité par sommet, remplissez un PbrMesh puis appelez bakeMesh(mesh, config, &report) depuis <cyngs/bake/baker.hpp> . Vérifiez le résultat avant d’appeler saveAssetToFile . Lire le rapport # Comparez les essais à distance et résolution identiques. Un PSNR d’albédo et un SSIM plus élevés indiquent une meilleure reproduction des couleurs. Le PSNR de l’alpha évalue la silhouette. Une erreur angulaire plus faible indique des normales plus proches de la référence. Le taux de compression compare les données du maillage au fichier sérialisé. Examinez le contour sur une vue rendue avant d’augmenter le nombre d’itérations. ./build/cpu-release/cyngs-bake --input tree --output build/tree.cyngs --backend cpu --anchors 64 --preset tiny --views 6 --res 64 --iters 12 ./build/cpu-release/cyngs-bake --input arch.obj --output build/arch.cyngs --backend cpu",
+      "headings": [
+        {
+          "id": "first",
+          "text": "Créer un petit arbre",
+          "level": 2
+        },
+        {
+          "id": "options",
+          "text": "Régler la conversion",
+          "level": 2
+        },
+        {
+          "id": "obj",
+          "text": "Importer la géométrie",
+          "level": 2
+        },
+        {
+          "id": "quality",
+          "text": "Lire le rapport",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "first",
+          "start": 23,
+          "end": 635
+        },
+        {
+          "anchor": "options",
+          "start": 659,
+          "end": 1671
+        },
+        {
+          "anchor": "obj",
+          "start": 1696,
+          "end": 2148
+        },
+        {
+          "anchor": "quality",
+          "start": 2167,
+          "end": 2597
+        }
+      ],
+      "languages": [
+        "bash"
+      ],
+      "code": "./build/cpu-release/cyngs-bake --input tree --output build/tree.cyngs --backend cpu --anchors 64 --preset tiny --views 6 --res 64 --iters 12\n./build/cpu-release/cyngs-bake --input arch.obj --output build/arch.cyngs --backend cpu",
+      "assets": [],
+      "links": [
+        "#/fr/build/cpu",
+        "#/fr/render/capture"
+      ],
+      "kind": "guide",
+      "revision": "a3044c043264"
+    },
+    {
+      "id": "build",
+      "title": "Compiler les outils",
+      "description": "Choisir une configuration CMake et lier les cibles utiles à votre application.",
+      "section": "Prise en main",
+      "parent": "overview",
+      "order": 2,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"cpu\">Compiler pour le CPU<a class=\"heading-anchor\" href=\"#/fr/build/cpu\" aria-label=\"Lien vers Compiler pour le CPU\">#</a></h2><p>Utilisez un compilateur C++20, CMake 3.23 ou ultérieur et Ninja. Sous Windows, ouvrez une invite de développement Visual Studio x64. Placez CyNNL 0.4.0 et CyNGS dans deux dossiers voisins. Si vous avez déjà les sources, commencez à <code>cd CyNGS</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token function\">git</span> clone https://github.com/MrMybal/CyNNL.git</span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token function\">git</span> clone https://github.com/MrMybal/CyNGS.git</span><span class=\"code-line\" id=\"L3\" data-line=\"3\"><span class=\"token builtin class-name\">cd</span> CyNGS</span><span class=\"code-line\" id=\"L4\" data-line=\"4\">cmake <span class=\"token parameter variable\">--preset</span> cpu-release</span><span class=\"code-line\" id=\"L5\" data-line=\"5\">cmake <span class=\"token parameter variable\">--build</span> <span class=\"token parameter variable\">--preset</span> cpu-release</span><span class=\"code-line\" id=\"L6\" data-line=\"6\">ctest <span class=\"token parameter variable\">--preset</span> cpu-release --no-tests<span class=\"token operator\">=</span>error</span></code></pre></div><p>Exécutez <code>./build/cpu-release/cyngs-bake --help</code>. Si les options apparaissent, <a href=\"#/fr/bake/first\">créez votre premier fichier</a>. Les configurations <code>cpu-debug</code> et <code>cpu-asan</code> permettent respectivement le débogage et la détection d’erreurs mémoire.</p>\n<h2 id=\"vk\">Activer Vulkan<a class=\"heading-anchor\" href=\"#/fr/build/vk\" aria-label=\"Lien vers Activer Vulkan\">#</a></h2><p>Utilisez un périphérique de calcul et un pilote compatibles Vulkan 1.3. CyNNL recherche <code>slangc</code> et peut télécharger la version prévue sur les plateformes prises en charge. Pour compiler hors ligne, installez Slang 2026.23.1 au préalable et précisez le chemin absolu de l’exécutable avec <code>-DCYNNL_SLANGC_PATH</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">--preset</span> vk-release</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> <span class=\"token parameter variable\">--preset</span> vk-release</span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">ctest <span class=\"token parameter variable\">--preset</span> vk-release --no-tests<span class=\"token operator\">=</span>error</span></code></pre></div><p>Utilisez <code>vk-release</code> pour les deux outils GPU en ligne de commande. La <a href=\"#/fr/vulkan/external\">configuration avec SPIR-V externe</a> s’adresse aux applications qui fournissent leurs propres programmes.</p>\n<h2 id=\"link\">Intégrer la bibliothèque<a class=\"heading-anchor\" href=\"#/fr/build/link\" aria-label=\"Lien vers Intégrer la bibliothèque\">#</a></h2><p>Si les dossiers <code>CyNGS</code> et <code>CyNNL</code> se trouvent à la racine de votre application, ajoutez ces lignes après <code>project()</code> dans CMake. Enregistrez <a href=\"#/fr/cpu/preview\">l’exemple</a> dans <code>preview.cpp</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cmake</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cmake\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\"><span class=\"token keyword\">set</span><span class=\"token punctuation\">(</span>CYNGS_ENABLE_VULKAN <span class=\"token boolean\">OFF</span> <span class=\"token variable\">CACHE</span> BOOL <span class=\"token string\">\"\"</span><span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-3-L2\" data-line=\"2\"><span class=\"token keyword\">add_subdirectory</span><span class=\"token punctuation\">(</span>CyNGS<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-3-L3\" data-line=\"3\"><span class=\"token keyword\">add_executable</span><span class=\"token punctuation\">(</span>preview preview.cpp<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-3-L4\" data-line=\"4\"><span class=\"token keyword\">target_link_libraries</span><span class=\"token punctuation\">(</span>preview <span class=\"token namespace\">PRIVATE</span> <span class=\"token inserted class-name\">cyngs::core</span><span class=\"token punctuation\">)</span></span></code></pre></div><p>Liez <code>cyngs::bake</code> pour convertir des maillages. Pour le rendu GPU, activez <code>CYNGS_ENABLE_VULKAN</code> avec la valeur <code>ON</code> et liez <code>cyngs::vk</code>. Si vous déplacez CyNNL, indiquez le chemin absolu de ses sources dans <code>CYNNL_DIR</code>. Avec <code>CYNGS_USE_INSTALLED_CYNNL=ON</code>, CMake recherche un paquet CyNNL 0.4 installé qui fournit les cibles requises.</p>\n",
+      "text": "Compiler pour le CPU # Utilisez un compilateur C++20, CMake 3.23 ou ultérieur et Ninja. Sous Windows, ouvrez une invite de développement Visual Studio x64. Placez CyNNL 0.4.0 et CyNGS dans deux dossiers voisins. Si vous avez déjà les sources, commencez à cd CyNGS . sh Copier git clone https://github.com/MrMybal/CyNNL.git git clone https://github.com/MrMybal/CyNGS.git cd CyNGS cmake --preset cpu-release cmake --build --preset cpu-release ctest --preset cpu-release --no-tests = error Exécutez ./build/cpu-release/cyngs-bake --help . Si les options apparaissent, créez votre premier fichier . Les configurations cpu-debug et cpu-asan permettent respectivement le débogage et la détection d’erreurs mémoire. Activer Vulkan # Utilisez un périphérique de calcul et un pilote compatibles Vulkan 1.3. CyNNL recherche slangc et peut télécharger la version prévue sur les plateformes prises en charge. Pour compiler hors ligne, installez Slang 2026.23.1 au préalable et précisez le chemin absolu de l’exécutable avec -DCYNNL_SLANGC_PATH . sh Copier cmake --preset vk-release cmake --build --preset vk-release ctest --preset vk-release --no-tests = error Utilisez vk-release pour les deux outils GPU en ligne de commande. La configuration avec SPIR-V externe s’adresse aux applications qui fournissent leurs propres programmes. Intégrer la bibliothèque # Si les dossiers CyNGS et CyNNL se trouvent à la racine de votre application, ajoutez ces lignes après project() dans CMake. Enregistrez l’exemple dans preview.cpp . cmake Copier set ( CYNGS_ENABLE_VULKAN OFF CACHE BOOL \"\" ) add_subdirectory ( CyNGS ) add_executable ( preview preview.cpp ) target_link_libraries ( preview PRIVATE cyngs::core ) Liez cyngs::bake pour convertir des maillages. Pour le rendu GPU, activez CYNGS_ENABLE_VULKAN avec la valeur ON et liez cyngs::vk . Si vous déplacez CyNNL, indiquez le chemin absolu de ses sources dans CYNNL_DIR . Avec CYNGS_USE_INSTALLED_CYNNL=ON , CMake recherche un paquet CyNNL 0.4 installé qui fournit les cibles requises. git clone https://github.com/MrMybal/CyNNL.git git clone https://github.com/MrMybal/CyNGS.git cd CyNGS cmake --preset cpu-release cmake --build --preset cpu-release ctest --preset cpu-release --no-tests=error cmake --preset vk-release cmake --build --preset vk-release ctest --preset vk-release --no-tests=error set(CYNGS_ENABLE_VULKAN OFF CACHE BOOL \"\") add_subdirectory(CyNGS) add_executable(preview preview.cpp) target_link_libraries(preview PRIVATE cyngs::core)",
+      "headings": [
+        {
+          "id": "cpu",
+          "text": "Compiler pour le CPU",
+          "level": 2
+        },
+        {
+          "id": "vk",
+          "text": "Activer Vulkan",
+          "level": 2
+        },
+        {
+          "id": "link",
+          "text": "Intégrer la bibliothèque",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-3-L1",
+        "code-3-L2",
+        "code-3-L3",
+        "code-3-L4"
+      ],
+      "searchSections": [
+        {
+          "anchor": "cpu",
+          "start": 23,
+          "end": 708
+        },
+        {
+          "anchor": "vk",
+          "start": 726,
+          "end": 1321
+        },
+        {
+          "anchor": "link",
+          "start": 1349,
+          "end": 2020
+        }
+      ],
+      "languages": [
+        "bash",
+        "cmake"
+      ],
+      "code": "git clone https://github.com/MrMybal/CyNNL.git\ngit clone https://github.com/MrMybal/CyNGS.git\ncd CyNGS\ncmake --preset cpu-release\ncmake --build --preset cpu-release\nctest --preset cpu-release --no-tests=error\ncmake --preset vk-release\ncmake --build --preset vk-release\nctest --preset vk-release --no-tests=error\nset(CYNGS_ENABLE_VULKAN OFF CACHE BOOL \"\")\nadd_subdirectory(CyNGS)\nadd_executable(preview preview.cpp)\ntarget_link_libraries(preview PRIVATE cyngs::core)",
+      "assets": [],
+      "links": [
+        "#/fr/bake/first",
+        "#/fr/vulkan/external",
+        "#/fr/cpu/preview"
+      ],
+      "kind": "guide",
+      "revision": "e936ea6c041b"
+    },
+    {
+      "id": "cpu",
+      "title": "Effectuer un rendu CPU",
+      "description": "Lire un fichier .cyngs, calculer les propriétés de surface et enregistrer une image éclairée.",
+      "section": "Intégration",
+      "order": 4,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"preview\">Produire un aperçu de 512 × 512 pixels<a class=\"heading-anchor\" href=\"#/fr/cpu/preview\" aria-label=\"Lien vers Produire un aperçu de 512 × 512 pixels\">#</a></h2><p><a href=\"#/fr/bake/first\">Convertissez l’arbre d’exemple</a>, liez <code>cyngs::core</code> comme dans <a href=\"#/fr/build/link\">l’exemple CMake</a> et exécutez le programme depuis le dossier CyNGS. Il affiche le nombre de gaussiennes décodées puis écrit un fichier PPM binaire.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyngs/core/cpu_session.hpp></span></span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyngs/core/mesh.hpp></span></span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyngs/core/ppm.hpp></span></span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyngs/core/serializer.hpp></span></span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;array></span></span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;iostream></span></span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;utility></span></span></span><span class=\"code-line\" id=\"L8\" data-line=\"8\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;vector></span></span></span><span class=\"code-line\" id=\"L9\" data-line=\"9\"> </span><span class=\"code-line\" id=\"L10\" data-line=\"10\"><span class=\"token keyword\">int</span> <span class=\"token function\">main</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"L11\" data-line=\"11\">    <span class=\"token keyword\">using</span> <span class=\"token keyword\">namespace</span> cyngs<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L12\" data-line=\"12\">    <span class=\"token keyword\">auto</span> loaded <span class=\"token operator\">=</span> <span class=\"token function\">loadAssetFromFile</span><span class=\"token punctuation\">(</span><span class=\"token string\">\"build/tree.cyngs\"</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L13\" data-line=\"13\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>loaded<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"L14\" data-line=\"14\">        std<span class=\"token double-colon punctuation\">::</span>cerr <span class=\"token operator\">&lt;&lt;</span> loaded<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span>message <span class=\"token operator\">&lt;&lt;</span> <span class=\"token char\">'\\n'</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L15\" data-line=\"15\">        <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L16\" data-line=\"16\">    <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"L17\" data-line=\"17\">    CpuNgsSession session<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L18\" data-line=\"18\">    <span class=\"token keyword\">auto</span> id <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">addAsset</span><span class=\"token punctuation\">(</span>std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">move</span><span class=\"token punctuation\">(</span>loaded<span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L19\" data-line=\"19\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>id<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token number\">2</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L20\" data-line=\"20\">    <span class=\"token keyword\">auto</span> cameras <span class=\"token operator\">=</span> <span class=\"token function\">buildOrbitalCameras</span><span class=\"token punctuation\">(</span>session<span class=\"token punctuation\">.</span><span class=\"token function\">asset</span><span class=\"token punctuation\">(</span>id<span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span>localBounds<span class=\"token punctuation\">,</span></span><span class=\"code-line\" id=\"L21\" data-line=\"21\">                                       <span class=\"token number\">1</span><span class=\"token punctuation\">,</span> <span class=\"token number\">512</span><span class=\"token punctuation\">,</span> <span class=\"token number\">512</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L22\" data-line=\"22\">    std<span class=\"token double-colon punctuation\">::</span>array<span class=\"token operator\">&lt;</span>NgsInstance<span class=\"token punctuation\">,</span> <span class=\"token number\">1</span><span class=\"token operator\">></span> instances<span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L23\" data-line=\"23\">    instances<span class=\"token punctuation\">[</span><span class=\"token number\">0</span><span class=\"token punctuation\">]</span><span class=\"token punctuation\">.</span>assetId <span class=\"token operator\">=</span> id<span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L24\" data-line=\"24\">    PbrFrameBuffer gbuffer<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L25\" data-line=\"25\">    CpuRenderStats stats<span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L26\" data-line=\"26\">    <span class=\"token keyword\">auto</span> status <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">renderGbuffer</span><span class=\"token punctuation\">(</span>instances<span class=\"token punctuation\">,</span> cameras<span class=\"token punctuation\">.</span><span class=\"token function\">front</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">,</span></span><span class=\"code-line\" id=\"L27\" data-line=\"27\">        RenderPath<span class=\"token double-colon punctuation\">::</span>SortedAlphaSplat<span class=\"token punctuation\">,</span> <span class=\"token number\">0</span><span class=\"token punctuation\">,</span> gbuffer<span class=\"token punctuation\">,</span> <span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">,</span> <span class=\"token operator\">&amp;</span>stats<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L28\" data-line=\"28\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>status<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token number\">3</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L29\" data-line=\"29\">    std<span class=\"token double-colon punctuation\">::</span>vector<span class=\"token operator\">&lt;</span>Vec3<span class=\"token operator\">></span> rgb<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L30\" data-line=\"30\">    <span class=\"token function\">relightPbrBuffer</span><span class=\"token punctuation\">(</span>gbuffer<span class=\"token punctuation\">,</span> cameras<span class=\"token punctuation\">.</span><span class=\"token function\">front</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">,</span></span><span class=\"code-line\" id=\"L31\" data-line=\"31\">                     <span class=\"token class-name\">SunLight</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">fromAngles</span><span class=\"token punctuation\">(</span><span class=\"token number\">45.0f</span><span class=\"token punctuation\">,</span> <span class=\"token number\">65.0f</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">,</span> rgb<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L32\" data-line=\"32\">    std<span class=\"token double-colon punctuation\">::</span>cout <span class=\"token operator\">&lt;&lt;</span> stats<span class=\"token punctuation\">.</span>decodedGaussians <span class=\"token operator\">&lt;&lt;</span> <span class=\"token char\">'\\n'</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L33\" data-line=\"33\">    <span class=\"token keyword\">return</span> <span class=\"token function\">writePpm</span><span class=\"token punctuation\">(</span><span class=\"token string\">\"build/tree.ppm\"</span><span class=\"token punctuation\">,</span> <span class=\"token number\">512</span><span class=\"token punctuation\">,</span> <span class=\"token number\">512</span><span class=\"token punctuation\">,</span> rgb<span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token operator\">?</span> <span class=\"token number\">0</span> <span class=\"token operator\">:</span> <span class=\"token number\">4</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L34\" data-line=\"34\"><span class=\"token punctuation\">}</span></span></code></pre></div><h2 id=\"reuse\">Réutiliser une session<a class=\"heading-anchor\" href=\"#/fr/cpu/reuse\" aria-label=\"Lien vers Réutiliser une session\">#</a></h2><p>Appelez <code>addAsset</code> une fois par modèle. Réutilisez l’identifiant obtenu pour chaque <code>NgsInstance</code> et faites varier <code>localToWorld</code>. Une valeur positive de <code>lodBias</code> favorise les niveaux les plus fins. Les identifiants perdent leur validité après <code>clearAssets()</code>.</p>\n<p>À caméra fixe, rappelez <code>relightPbrBuffer</code> avec un autre <code>SunLight</code>. Recalculez les ombres qui dépendent du soleil. Lorsque la caméra bouge, actualisez le G-buffer pour tenir compte de la visibilité et des niveaux de détail.</p>\n<h2 id=\"buffers\">Examiner les matériaux<a class=\"heading-anchor\" href=\"#/fr/cpu/buffers\" aria-label=\"Lien vers Examiner les matériaux\">#</a></h2><p>Comparez la couleur sans éclairage à la visualisation des normales dans le repère du monde. Vérifiez l’orientation des surfaces avant de régler la lumière. Pour l’affichage, le banc d’essai ramène chaque composante des normales de l’intervalle −1…1 à l’intervalle 0…1.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"material\" data-config=\"{&quot;id&quot;:&quot;material&quot;,&quot;src&quot;:&quot;assets/cyngs_albedo.png&quot;,&quot;compare&quot;:&quot;assets/cyngs_normals.png&quot;,&quot;labels&quot;:[&quot;Albédo&quot;,&quot;Normales&quot;],&quot;alt&quot;:&quot;Albédo de l’arbre et normales dans le repère du monde&quot;,&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyngs_albedo.png\" alt=\"Albédo de l’arbre et normales dans le repère du monde\" loading=\"lazy\" decoding=\"async\"></figure>",
+      "text": "Produire un aperçu de 512 × 512 pixels # Convertissez l’arbre d’exemple , liez cyngs::core comme dans l’exemple CMake et exécutez le programme depuis le dossier CyNGS. Il affiche le nombre de gaussiennes décodées puis écrit un fichier PPM binaire. cpp Copier # include <cyngs/core/cpu_session.hpp> # include <cyngs/core/mesh.hpp> # include <cyngs/core/ppm.hpp> # include <cyngs/core/serializer.hpp> # include <array> # include <iostream> # include <utility> # include <vector> int main ( ) { using namespace cyngs ; auto loaded = loadAssetFromFile ( \"build/tree.cyngs\" ) ; if ( ! loaded . ok ( ) ) { std :: cerr << loaded . status ( ) . message << '\\n' ; return 1 ; } CpuNgsSession session ; auto id = session . addAsset ( std :: move ( loaded . value ( ) ) ) ; if ( ! id . ok ( ) ) return 2 ; auto cameras = buildOrbitalCameras ( session . asset ( id . value ( ) ) . localBounds , 1 , 512 , 512 ) ; std :: array < NgsInstance , 1 > instances { } ; instances [ 0 ] . assetId = id . value ( ) ; PbrFrameBuffer gbuffer ; CpuRenderStats stats { } ; auto status = session . renderGbuffer ( instances , cameras . front ( ) , RenderPath :: SortedAlphaSplat , 0 , gbuffer , { } , & stats ) ; if ( ! status . ok ( ) ) return 3 ; std :: vector < Vec3 > rgb ; relightPbrBuffer ( gbuffer , cameras . front ( ) , SunLight :: fromAngles ( 45.0f , 65.0f ) , rgb ) ; std :: cout << stats . decodedGaussians << '\\n' ; return writePpm ( \"build/tree.ppm\" , 512 , 512 , rgb ) . ok ( ) ? 0 : 4 ; } Réutiliser une session # Appelez addAsset une fois par modèle. Réutilisez l’identifiant obtenu pour chaque NgsInstance et faites varier localToWorld . Une valeur positive de lodBias favorise les niveaux les plus fins. Les identifiants perdent leur validité après clearAssets() . À caméra fixe, rappelez relightPbrBuffer avec un autre SunLight . Recalculez les ombres qui dépendent du soleil. Lorsque la caméra bouge, actualisez le G-buffer pour tenir compte de la visibilité et des niveaux de détail. Examiner les matériaux # Comparez la couleur sans éclairage à la visualisation des normales dans le repère du monde. Vérifiez l’orientation des surfaces avant de régler la lumière. Pour l’affichage, le banc d’essai ramène chaque composante des normales de l’intervalle −1…1 à l’intervalle 0…1. #include <cyngs/core/cpu_session.hpp> #include <cyngs/core/mesh.hpp> #include <cyngs/core/ppm.hpp> #include <cyngs/core/serializer.hpp> #include <array> #include <iostream> #include <utility> #include <vector> int main() { using namespace cyngs; auto loaded = loadAssetFromFile(\"build/tree.cyngs\"); if (!loaded.ok()) { std::cerr << loaded.status().message << '\\n'; return 1; } CpuNgsSession session; auto id = session.addAsset(std::move(loaded.value())); if (!id.ok()) return 2; auto cameras = buildOrbitalCameras(session.asset(id.value()).localBounds, 1, 512, 512); std::array<NgsInstance, 1> instances{}; instances[0].assetId = id.value(); PbrFrameBuffer gbuffer; CpuRenderStats stats{}; auto status = session.renderGbuffer(instances, cameras.front(), RenderPath::SortedAlphaSplat, 0, gbuffer, {}, &stats); if (!status.ok()) return 3; std::vector<Vec3> rgb; relightPbrBuffer(gbuffer, cameras.front(), SunLight::fromAngles(45.0f, 65.0f), rgb); std::cout << stats.decodedGaussians << '\\n'; return writePpm(\"build/tree.ppm\", 512, 512, rgb).ok() ? 0 : 4; }",
+      "headings": [
+        {
+          "id": "preview",
+          "text": "Produire un aperçu de 512 × 512 pixels",
+          "level": 2
+        },
+        {
+          "id": "reuse",
+          "text": "Réutiliser une session",
+          "level": 2
+        },
+        {
+          "id": "buffers",
+          "text": "Examiner les matériaux",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8",
+        "L9",
+        "L10",
+        "L11",
+        "L12",
+        "L13",
+        "L14",
+        "L15",
+        "L16",
+        "L17",
+        "L18",
+        "L19",
+        "L20",
+        "L21",
+        "L22",
+        "L23",
+        "L24",
+        "L25",
+        "L26",
+        "L27",
+        "L28",
+        "L29",
+        "L30",
+        "L31",
+        "L32",
+        "L33",
+        "L34"
+      ],
+      "searchSections": [
+        {
+          "anchor": "preview",
+          "start": 41,
+          "end": 1477
+        },
+        {
+          "anchor": "reuse",
+          "start": 1503,
+          "end": 1978
+        },
+        {
+          "anchor": "buffers",
+          "start": 2004,
+          "end": 2272
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "#include <cyngs/core/cpu_session.hpp>\n#include <cyngs/core/mesh.hpp>\n#include <cyngs/core/ppm.hpp>\n#include <cyngs/core/serializer.hpp>\n#include <array>\n#include <iostream>\n#include <utility>\n#include <vector>\n\nint main() {\n    using namespace cyngs;\n    auto loaded = loadAssetFromFile(\"build/tree.cyngs\");\n    if (!loaded.ok()) {\n        std::cerr << loaded.status().message << '\\n';\n        return 1;\n    }\n    CpuNgsSession session;\n    auto id = session.addAsset(std::move(loaded.value()));\n    if (!id.ok()) return 2;\n    auto cameras = buildOrbitalCameras(session.asset(id.value()).localBounds,\n                                       1, 512, 512);\n    std::array<NgsInstance, 1> instances{};\n    instances[0].assetId = id.value();\n    PbrFrameBuffer gbuffer;\n    CpuRenderStats stats{};\n    auto status = session.renderGbuffer(instances, cameras.front(),\n        RenderPath::SortedAlphaSplat, 0, gbuffer, {}, &stats);\n    if (!status.ok()) return 3;\n    std::vector<Vec3> rgb;\n    relightPbrBuffer(gbuffer, cameras.front(),\n                     SunLight::fromAngles(45.0f, 65.0f), rgb);\n    std::cout << stats.decodedGaussians << '\\n';\n    return writePpm(\"build/tree.ppm\", 512, 512, rgb).ok() ? 0 : 4;\n}",
+      "assets": [
+        "assets/cyngs_albedo.png",
+        "assets/cyngs_normals.png"
+      ],
+      "links": [
+        "#/fr/bake/first",
+        "#/fr/build/link"
+      ],
+      "kind": "guide",
+      "revision": "f3de5873616d"
+    },
+    {
+      "id": "format",
+      "title": "Le fichier .cyngs",
+      "description": "Choisir la représentation des données et vérifier un modèle avant le rendu.",
+      "section": "Intégration",
+      "parent": "cpu",
+      "order": 7,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"io\">Enregistrer et charger<a class=\"heading-anchor\" href=\"#/fr/format/io\" aria-label=\"Lien vers Enregistrer et charger\">#</a></h2><p>Incluez <code>&lt;cyngs/core/serializer.hpp&gt;</code> et liez <code>cyngs::core</code>. Utilisez <code>serializeAsset</code> et <code>deserializeAsset</code> en mémoire, ou <code>saveAssetToFile</code> et <code>loadAssetFromFile</code> sur disque. Vérifiez le statut avant d’accéder à la valeur. Par défaut, les poids du décodeur sont enregistrés en FP16. Activez <code>CyngsSaveOptions::embedFp32DecoderWeights</code> si vous devez conserver la pleine précision.</p>\n<h2 id=\"sections\">Comprendre le format v1<a class=\"heading-anchor\" href=\"#/fr/format/sections\" aria-label=\"Lien vers Comprendre le format v1\">#</a></h2><p>L’en-tête de 64 octets contient la signature, la version, les indicateurs, la taille totale et les sommes de contrôle. Quatre entrées de 32 octets identifient les sections. Les valeurs sont en petit-boutiste et les débuts de section sont alignés sur 64 octets.</p>\n<table>\n<thead>\n<tr>\n<th>Code</th>\n<th>Taille</th>\n<th>Contenu</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>META</code></td>\n<td>68 octets plus le nom</td>\n<td>Configuration du décodeur, limites spatiales, compteurs et nom du modèle</td>\n</tr>\n<tr>\n<td><code>LODS</code></td>\n<td>24 octets par niveau</td>\n<td>Plage d’ancrages, seuils de taille projetée et facteur d’opacité</td>\n</tr>\n<tr>\n<td><code>ANCR</code></td>\n<td>36 octets par ancrage</td>\n<td>Position, échelles de base, rayon du niveau et 16 octets de paramètres latents</td>\n</tr>\n<tr>\n<td><code>CNNL</code></td>\n<td>Variable</td>\n<td>Décodeur CyNNL sérialisé</td>\n</tr>\n</tbody></table>\n<p><code>Fp16x8</code> utilise huit paramètres en demi-précision. <code>Int8x16</code> stocke seize paramètres quantifiés dans le même espace. Le transfert vers le GPU développe ces données dans des structures <code>GpuAnchor</code>. Évitez de copier les octets du fichier directement dans un tampon de shader.</p>\n<h2 id=\"integrity\">Vérifier un transfert<a class=\"heading-anchor\" href=\"#/fr/format/integrity\" aria-label=\"Lien vers Vérifier un transfert\">#</a></h2><p>Le lecteur vérifie les CRC32 de l’en-tête, des données et des sections. Si le chargement échoue, relevez <code>status().message</code>, comparez la taille avec celle de l’original et recommencez le transfert avant de relancer la conversion. La taille maximale du fichier est de 512 Mio.</p>\n",
+      "text": "Enregistrer et charger # Incluez <cyngs/core/serializer.hpp> et liez cyngs::core . Utilisez serializeAsset et deserializeAsset en mémoire, ou saveAssetToFile et loadAssetFromFile sur disque. Vérifiez le statut avant d’accéder à la valeur. Par défaut, les poids du décodeur sont enregistrés en FP16. Activez CyngsSaveOptions::embedFp32DecoderWeights si vous devez conserver la pleine précision. Comprendre le format v1 # L’en-tête de 64 octets contient la signature, la version, les indicateurs, la taille totale et les sommes de contrôle. Quatre entrées de 32 octets identifient les sections. Les valeurs sont en petit-boutiste et les débuts de section sont alignés sur 64 octets. Code Taille Contenu META 68 octets plus le nom Configuration du décodeur, limites spatiales, compteurs et nom du modèle LODS 24 octets par niveau Plage d’ancrages, seuils de taille projetée et facteur d’opacité ANCR 36 octets par ancrage Position, échelles de base, rayon du niveau et 16 octets de paramètres latents CNNL Variable Décodeur CyNNL sérialisé Fp16x8 utilise huit paramètres en demi-précision. Int8x16 stocke seize paramètres quantifiés dans le même espace. Le transfert vers le GPU développe ces données dans des structures GpuAnchor . Évitez de copier les octets du fichier directement dans un tampon de shader. Vérifier un transfert # Le lecteur vérifie les CRC32 de l’en-tête, des données et des sections. Si le chargement échoue, relevez status().message , comparez la taille avec celle de l’original et recommencez le transfert avant de relancer la conversion. La taille maximale du fichier est de 512 Mio.",
+      "headings": [
+        {
+          "id": "io",
+          "text": "Enregistrer et charger",
+          "level": 2
+        },
+        {
+          "id": "sections",
+          "text": "Comprendre le format v1",
+          "level": 2
+        },
+        {
+          "id": "integrity",
+          "text": "Vérifier un transfert",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "io",
+          "start": 25,
+          "end": 393
+        },
+        {
+          "anchor": "sections",
+          "start": 420,
+          "end": 1306
+        },
+        {
+          "anchor": "integrity",
+          "start": 1331,
+          "end": 1605
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "6a01b02f1337"
+    },
+    {
+      "id": "overview",
+      "title": "Du maillage à la lumière",
+      "description": "Convertir un maillage, placer des instances et déplacer le soleil au moment du rendu.",
+      "section": "Prise en main",
+      "order": 1,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<p>CyNGS transforme un maillage triangulé en un ensemble d’ancrages 3D et un petit réseau CyNNL. Pour chaque ancrage visible, le réseau produit plusieurs gaussiennes orientées. En mode PBR, le décodeur fournit l’albédo, la normale, la rugosité, l’opacité et la translucidité. Vous pouvez déplacer le soleil sans reconvertir l’arbre.</p>\n<h2 id=\"start\">Choisir un parcours<a class=\"heading-anchor\" href=\"#/fr/overview/start\" aria-label=\"Lien vers Choisir un parcours\">#</a></h2><ul>\n<li><strong>Premier essai</strong> — <a href=\"#/fr/build/cpu\">Compilez les outils CPU</a> et <a href=\"#/fr/bake/first\">convertissez un arbre procédural</a>. Vous pouvez commencer sans GPU ni fichier d’entrée.</li>\n<li><strong>Intégration au moteur</strong> — <a href=\"#/fr/cpu/preview\">Produisez une image PPM en C++</a>, puis <a href=\"#/fr/vulkan/record\">enregistrez les commandes Vulkan</a>.</li>\n<li><strong>Qualité et coût</strong> — <a href=\"#/fr/render/paths\">Comparez les modes de rendu</a> et examinez la <a href=\"#/fr/format/sections\">structure du fichier</a>.</li>\n</ul>\n<h2 id=\"light\">Déplacer le soleil<a class=\"heading-anchor\" href=\"#/fr/overview/light\" aria-label=\"Lien vers Déplacer le soleil\">#</a></h2><p>Faites glisser le séparateur sur le feuillage. La caméra et l’arbre restent fixes. Seule la direction du soleil change, de 45° d’azimut et 65° de hauteur à 215° et 12°. Observez la lumière qui traverse les feuilles.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"sun\" data-config=\"{&quot;id&quot;:&quot;sun&quot;,&quot;src&quot;:&quot;assets/cyngs_relight_noon.png&quot;,&quot;compare&quot;:&quot;assets/cyngs_relight_sunset.png&quot;,&quot;alt&quot;:&quot;Le même arbre sous un soleil haut puis rasant&quot;,&quot;labels&quot;:[&quot;Soleil haut&quot;,&quot;Soleil rasant&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyngs_relight_noon.png\" alt=\"Le même arbre sous un soleil haut puis rasant\" loading=\"lazy\" decoding=\"async\"></figure><p>Ces vues proviennent du <a href=\"#/fr/render/capture\">banc d’essai Vulkan</a> avec tri des gaussiennes et ombres 3DGRT. L’exercice sur CPU utilise moins d’ancrages pour accélérer le premier calcul.</p>\n",
+      "text": "CyNGS transforme un maillage triangulé en un ensemble d’ancrages 3D et un petit réseau CyNNL. Pour chaque ancrage visible, le réseau produit plusieurs gaussiennes orientées. En mode PBR, le décodeur fournit l’albédo, la normale, la rugosité, l’opacité et la translucidité. Vous pouvez déplacer le soleil sans reconvertir l’arbre. Choisir un parcours # Premier essai — Compilez les outils CPU et convertissez un arbre procédural . Vous pouvez commencer sans GPU ni fichier d’entrée. Intégration au moteur — Produisez une image PPM en C++ , puis enregistrez les commandes Vulkan . Qualité et coût — Comparez les modes de rendu et examinez la structure du fichier . Déplacer le soleil # Faites glisser le séparateur sur le feuillage. La caméra et l’arbre restent fixes. Seule la direction du soleil change, de 45° d’azimut et 65° de hauteur à 215° et 12°. Observez la lumière qui traverse les feuilles. Ces vues proviennent du banc d’essai Vulkan avec tri des gaussiennes et ombres 3DGRT. L’exercice sur CPU utilise moins d’ancrages pour accélérer le premier calcul.",
+      "headings": [
+        {
+          "id": "start",
+          "text": "Choisir un parcours",
+          "level": 2
+        },
+        {
+          "id": "light",
+          "text": "Déplacer le soleil",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "start",
+          "start": 352,
+          "end": 662
+        },
+        {
+          "anchor": "light",
+          "start": 684,
+          "end": 1063
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [
+        "assets/cyngs_relight_noon.png",
+        "assets/cyngs_relight_sunset.png"
+      ],
+      "links": [
+        "#/fr/build/cpu",
+        "#/fr/bake/first",
+        "#/fr/cpu/preview",
+        "#/fr/vulkan/record",
+        "#/fr/render/paths",
+        "#/fr/format/sections",
+        "#/fr/render/capture"
+      ],
+      "kind": "guide",
+      "revision": "ed1215290a87"
+    },
+    {
+      "id": "render",
+      "title": "Comparer les modes de rendu",
+      "description": "Choisir une méthode, évaluer le détail à distance et exporter une vue de référence.",
+      "section": "Intégration",
+      "parent": "vulkan",
+      "order": 6,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"paths\">Choisir une méthode<a class=\"heading-anchor\" href=\"#/fr/render/paths\" aria-label=\"Lien vers Choisir une méthode\">#</a></h2><table>\n<thead>\n<tr>\n<th><code>RenderPath</code></th>\n<th>Calcul du pixel</th>\n<th>Cas d’usage</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>SortedAlphaSplat</code></td>\n<td>Projette des ellipses, trie les clés de tuile et de profondeur puis compose des tuiles de 16 × 16 pixels.</td>\n<td>Commencez ici pour une référence reproductible. Prévoyez de la mémoire pour les couples tuile-gaussienne.</td>\n</tr>\n<tr>\n<td><code>StochasticSplat</code></td>\n<td>Échantillonne la couverture et résout la profondeur sans tri.</td>\n<td>Essayez ce mode si le tri par base est coûteux. Incrémentez <code>frameIndex</code> et accumulez les images dans le moteur pour réduire le bruit.</td>\n</tr>\n<tr>\n<td><code>RayQuery3DGRT</code></td>\n<td>Évalue la réponse le long du rayon dans chaque ellipsoïde candidat.</td>\n<td>Comparez la visibilité primaire à basse résolution avant d’augmenter le nombre de pixels.</td>\n</tr>\n</tbody></table>\n<p>Vous pouvez aussi activer <code>enableShadows3DGRT</code> indépendamment du mode principal. Pour écrire votre propre code Slang, importez <code>cyngs</code> et <code>cyngs_ray</code> depuis <code>shaders/public</code>. Utilisez <code>cyngsEvalRayGaussian</code> pour évaluer une gaussienne le long d’un rayon.</p>\n<h2 id=\"lod\">Examiner les transitions à distance<a class=\"heading-anchor\" href=\"#/fr/render/lod\" aria-label=\"Lien vers Examiner les transitions à distance\">#</a></h2><p>CyNGS choisit les niveaux selon la taille projetée de chaque instance. Les objets proches utilisent plus d’ancrages. La transition mélange les niveaux et le filtre de projection élargit les petites empreintes en compensant leur opacité. Les vues ci-dessous conservent le même champ de vision à 20, 80 et 250 mètres.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"distance\" data-config=\"{&quot;id&quot;:&quot;distance&quot;,&quot;src&quot;:&quot;assets/cyngs_lod_distances.png&quot;,&quot;alt&quot;:&quot;Arbre à 20, 80 et 250 mètres de gauche à droite&quot;,&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyngs_lod_distances.png\" alt=\"Arbre à 20, 80 et 250 mètres de gauche à droite\" loading=\"lazy\" decoding=\"async\"></figure><h2 id=\"capture\">Capturer des images<a class=\"heading-anchor\" href=\"#/fr/render/capture\" aria-label=\"Lien vers Capturer des images\">#</a></h2><p>Utilisez la <a href=\"#/fr/build/vk\">configuration Vulkan</a>. Le banc d’essai convertit l’arbre, le rocher et l’arche procéduraux, puis mesure le rendu d’une forêt en 1080p et 1440p. Pour choisir un GPU, indiquez une partie de son nom avec <code>--device</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">./build/vk-release/cyngs-bench --dump-images dumps/images --save-assets dumps/assets <span class=\"token parameter variable\">--iters</span> <span class=\"token number\">180</span></span></code></pre></div><p>Comparez <code>mesh_gt_tree.ppm</code> et <code>cyngs_relight_noon.ppm</code>. Examinez le contour du tronc et le feuillage. Le rendu par gaussiennes comprend des ombres 3DGRT, ce qui explique aussi certaines différences d’éclairage.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"reference\" data-config=\"{&quot;id&quot;:&quot;reference&quot;,&quot;src&quot;:&quot;assets/mesh_gt_tree.png&quot;,&quot;compare&quot;:&quot;assets/cyngs_relight_noon.png&quot;,&quot;alt&quot;:&quot;Maillage triangulé et représentation obtenue par gaussiennes&quot;,&quot;labels&quot;:[&quot;Maillage&quot;,&quot;Gaussiennes&quot;],&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/mesh_gt_tree.png\" alt=\"Maillage triangulé et représentation obtenue par gaussiennes\" loading=\"lazy\" decoding=\"async\"></figure><p>La forêt ci-dessous utilise 1 000 instances, le tri alpha, la profondeur du sol et les ombres. Pour comparer les durées, conservez les mêmes valeurs de <code>--forest-count</code>, <code>--warmup</code> et <code>--frames</code>. Examinez séparément les colonnes du tri, de la rastérisation et des ombres.</p>\n<figure data-cydoc-module=\"image\" data-cydoc-id=\"forest\" data-config=\"{&quot;id&quot;:&quot;forest&quot;,&quot;src&quot;:&quot;assets/cyngs_forest_1000_sorted.png&quot;,&quot;alt&quot;:&quot;Mille instances d’un même arbre sur un sol plat&quot;,&quot;controls&quot;:&quot;minimal&quot;}\"><img src=\"assets/cyngs_forest_1000_sorted.png\" alt=\"Mille instances d’un même arbre sur un sol plat\" loading=\"lazy\" decoding=\"async\"></figure>",
+      "text": "Choisir une méthode # RenderPath Calcul du pixel Cas d’usage SortedAlphaSplat Projette des ellipses, trie les clés de tuile et de profondeur puis compose des tuiles de 16 × 16 pixels. Commencez ici pour une référence reproductible. Prévoyez de la mémoire pour les couples tuile-gaussienne. StochasticSplat Échantillonne la couverture et résout la profondeur sans tri. Essayez ce mode si le tri par base est coûteux. Incrémentez frameIndex et accumulez les images dans le moteur pour réduire le bruit. RayQuery3DGRT Évalue la réponse le long du rayon dans chaque ellipsoïde candidat. Comparez la visibilité primaire à basse résolution avant d’augmenter le nombre de pixels. Vous pouvez aussi activer enableShadows3DGRT indépendamment du mode principal. Pour écrire votre propre code Slang, importez cyngs et cyngs_ray depuis shaders/public . Utilisez cyngsEvalRayGaussian pour évaluer une gaussienne le long d’un rayon. Examiner les transitions à distance # CyNGS choisit les niveaux selon la taille projetée de chaque instance. Les objets proches utilisent plus d’ancrages. La transition mélange les niveaux et le filtre de projection élargit les petites empreintes en compensant leur opacité. Les vues ci-dessous conservent le même champ de vision à 20, 80 et 250 mètres. Capturer des images # Utilisez la configuration Vulkan . Le banc d’essai convertit l’arbre, le rocher et l’arche procéduraux, puis mesure le rendu d’une forêt en 1080p et 1440p. Pour choisir un GPU, indiquez une partie de son nom avec --device . sh Copier ./build/vk-release/cyngs-bench --dump-images dumps/images --save-assets dumps/assets --iters 180 Comparez mesh_gt_tree.ppm et cyngs_relight_noon.ppm . Examinez le contour du tronc et le feuillage. Le rendu par gaussiennes comprend des ombres 3DGRT, ce qui explique aussi certaines différences d’éclairage. La forêt ci-dessous utilise 1 000 instances, le tri alpha, la profondeur du sol et les ombres. Pour comparer les durées, conservez les mêmes valeurs de --forest-count , --warmup et --frames . Examinez séparément les colonnes du tri, de la rastérisation et des ombres. ./build/vk-release/cyngs-bench --dump-images dumps/images --save-assets dumps/assets --iters 180",
+      "headings": [
+        {
+          "id": "paths",
+          "text": "Choisir une méthode",
+          "level": 2
+        },
+        {
+          "id": "lod",
+          "text": "Examiner les transitions à distance",
+          "level": 2
+        },
+        {
+          "id": "capture",
+          "text": "Capturer des images",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "paths",
+          "start": 22,
+          "end": 918
+        },
+        {
+          "anchor": "lod",
+          "start": 957,
+          "end": 1272
+        },
+        {
+          "anchor": "capture",
+          "start": 1295,
+          "end": 2102
+        }
+      ],
+      "languages": [
+        "bash"
+      ],
+      "code": "./build/vk-release/cyngs-bench --dump-images dumps/images --save-assets dumps/assets --iters 180",
+      "assets": [
+        "assets/cyngs_lod_distances.png",
+        "assets/mesh_gt_tree.png",
+        "assets/cyngs_relight_noon.png",
+        "assets/cyngs_forest_1000_sorted.png"
+      ],
+      "links": [
+        "#/fr/build/vk"
+      ],
+      "kind": "guide",
+      "revision": "ce43e37dc32b"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Dépannage",
+      "description": "Résoudre les problèmes de configuration, de chargement sur GPU et de rendu.",
+      "section": "Assistance",
+      "order": 8,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"cmake\">CMake ne trouve pas CyNNL<a class=\"heading-anchor\" href=\"#/fr/troubleshooting/cmake\" aria-label=\"Lien vers CMake ne trouve pas CyNNL\">#</a></h2><p>Vérifiez que <code>../CyNNL/CMakeLists.txt</code> déclare la version 0.4.0 ou ultérieure. Lancez la configuration depuis la racine de CyNGS. Si vous avez déplacé la dépendance, utilisez <code>&quot;-DCYNNL_DIR=/chemin/absolu/vers/CyNNL&quot;</code> avec les guillemets. Le journal de configuration doit indiquer CyNGS et le dossier CyNNL attendu.</p>\n<h2 id=\"backend\">Le rapport indique CPU<a class=\"heading-anchor\" href=\"#/fr/troubleshooting/backend\" aria-label=\"Lien vers Le rapport indique CPU\">#</a></h2><p>Le mode <code>auto</code> peut se replier sur le CPU. Compilez <code>vk-release</code>, essayez <code>--backend gpu</code> et lisez la première erreur. Vérifiez le pilote Vulkan et le périphérique de calcul. Si un programme SPIR-V manque, <a href=\"#/fr/vulkan/external\">fournissez les programmes au contexte</a> ou choisissez la configuration avec programmes intégrés.</p>\n<h2 id=\"visibility\">Aucune gaussienne ne s’affiche<a class=\"heading-anchor\" href=\"#/fr/troubleshooting/visibility\" aria-label=\"Lien vers Aucune gaussienne ne s’affiche\">#</a></h2><p>Commencez avec une seule instance sans transformation, une caméra orientée vers le centre du modèle et la profondeur de scène désactivée. Vérifiez <code>CpuRenderStats::visibleInstances</code> ou <code>readVisibleAnchorCount</code> une fois les calculs terminés. Si les compteurs sont positifs, examinez le G-buffer avant éclairage et vérifiez la convention de profondeur.</p>\n<h2 id=\"appearance\">La surface paraît uniforme ou bruitée<a class=\"heading-anchor\" href=\"#/fr/troubleshooting/appearance\" aria-label=\"Lien vers La surface paraît uniforme ou bruitée\">#</a></h2><p><a href=\"#/fr/bake/obj\">L’import OBJ</a> applique un matériau uniforme. Comparez l’albédo et les normales pour vérifier les données d’entrée. Si le bruit apparaît uniquement en rendu stochastique, incrémentez l’indice d’image et comparez l’accumulation temporelle à <code>SortedAlphaSplat</code>. Pour isoler le coût des ombres, reprenez la même vue en désactivant <code>enableShadows3DGRT</code>.</p>\n",
+      "text": "CMake ne trouve pas CyNNL # Vérifiez que ../CyNNL/CMakeLists.txt déclare la version 0.4.0 ou ultérieure. Lancez la configuration depuis la racine de CyNGS. Si vous avez déplacé la dépendance, utilisez \"-DCYNNL_DIR=/chemin/absolu/vers/CyNNL\" avec les guillemets. Le journal de configuration doit indiquer CyNGS et le dossier CyNNL attendu. Le rapport indique CPU # Le mode auto peut se replier sur le CPU. Compilez vk-release , essayez --backend gpu et lisez la première erreur. Vérifiez le pilote Vulkan et le périphérique de calcul. Si un programme SPIR-V manque, fournissez les programmes au contexte ou choisissez la configuration avec programmes intégrés. Aucune gaussienne ne s’affiche # Commencez avec une seule instance sans transformation, une caméra orientée vers le centre du modèle et la profondeur de scène désactivée. Vérifiez CpuRenderStats::visibleInstances ou readVisibleAnchorCount une fois les calculs terminés. Si les compteurs sont positifs, examinez le G-buffer avant éclairage et vérifiez la convention de profondeur. La surface paraît uniforme ou bruitée # L’import OBJ applique un matériau uniforme. Comparez l’albédo et les normales pour vérifier les données d’entrée. Si le bruit apparaît uniquement en rendu stochastique, incrémentez l’indice d’image et comparez l’accumulation temporelle à SortedAlphaSplat . Pour isoler le coût des ombres, reprenez la même vue en désactivant enableShadows3DGRT .",
+      "headings": [
+        {
+          "id": "cmake",
+          "text": "CMake ne trouve pas CyNNL",
+          "level": 2
+        },
+        {
+          "id": "backend",
+          "text": "Le rapport indique CPU",
+          "level": 2
+        },
+        {
+          "id": "visibility",
+          "text": "Aucune gaussienne ne s’affiche",
+          "level": 2
+        },
+        {
+          "id": "appearance",
+          "text": "La surface paraît uniforme ou bruitée",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "cmake",
+          "start": 28,
+          "end": 338
+        },
+        {
+          "anchor": "backend",
+          "start": 364,
+          "end": 659
+        },
+        {
+          "anchor": "visibility",
+          "start": 693,
+          "end": 1039
+        },
+        {
+          "anchor": "appearance",
+          "start": 1080,
+          "end": 1425
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/fr/vulkan/external",
+        "#/fr/bake/obj"
+      ],
+      "kind": "guide",
+      "revision": "60d1de9e60da"
+    },
+    {
+      "id": "vulkan",
+      "title": "Intégrer Vulkan",
+      "description": "Configurer le contexte CyNNL, transférer les données et enregistrer les commandes de rendu.",
+      "section": "Intégration",
+      "order": 5,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"context\">Créer une session<a class=\"heading-anchor\" href=\"#/fr/vulkan/context\" aria-label=\"Lien vers Créer une session\">#</a></h2><ol>\n<li>Consultez les exigences de CyNNL avant de créer le périphérique Vulkan. Décrivez les fonctions et extensions activées, le périphérique et la famille de files de calcul dans <code>cynnl::vk::ExternalVkContext</code>. L’application reste propriétaire des objets Vulkan.</li>\n<li>Appelez <code>cynnl::vk::VkContext::create(ext)</code>. Vérifiez <code>ok()</code> avant d’utiliser le contexte. Conservez le contexte et le périphérique jusqu’à la fin des opérations de la session.</li>\n<li>Incluez <code>&lt;cyngs/vk/session.hpp&gt;</code>. Copiez la configuration du décodeur du modèle dans <code>VkNgsCreateInfo::decoderConfig</code>. Dimensionnez <code>maxWidth</code>, <code>maxHeight</code>, <code>maxInstances</code>, <code>maxVisibleAnchors</code> et <code>maxTileSplatPairs</code> selon la vue. Appelez <code>cyngs::vk::VkNgsSession::create(ctx, info)</code> puis vérifiez le résultat.</li>\n</ol>\n<h2 id=\"record\">Enregistrer les commandes<a class=\"heading-anchor\" href=\"#/fr/vulkan/record\" aria-label=\"Lien vers Enregistrer les commandes\">#</a></h2><p>Transférez un modèle par session avec <code>uploadAsset(queue, pool, asset)</code> puis appelez <code>uploadInstances(queue, pool, instances)</code>. Ces fonctions attendent la fin du transfert. Pour des transferts asynchrones, utilisez <code>recordUploadAsset</code> et <code>recordUploadInstances</code>. Réservez au moins <code>assetUploadStagingBytes(asset)</code> octets pour le modèle et conservez chaque plage de mémoire de transfert jusqu’à la fin de la soumission.</p>\n<p>Si vous gérez plusieurs images en vol, appelez <code>beginFrame(slot)</code> lorsque la soumission précédente du même emplacement est terminée. Une fois <code>session</code> prête et <code>cmd</code> en cours d’enregistrement, ce corps de fonction renvoie le résultat à l’application.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cyngs<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span>VkNgsRenderParams frame<span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\">frame<span class=\"token punctuation\">.</span>camera <span class=\"token operator\">=</span> camera<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\">frame<span class=\"token punctuation\">.</span>sun <span class=\"token operator\">=</span> cyngs<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">SunLight</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">fromAngles</span><span class=\"token punctuation\">(</span><span class=\"token number\">45.0f</span><span class=\"token punctuation\">,</span> <span class=\"token number\">65.0f</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\">frame<span class=\"token punctuation\">.</span>path <span class=\"token operator\">=</span> cyngs<span class=\"token double-colon punctuation\">::</span>RenderPath<span class=\"token double-colon punctuation\">::</span>SortedAlphaSplat<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\">frame<span class=\"token punctuation\">.</span>instanceCount <span class=\"token operator\">=</span> <span class=\"token generic-function\"><span class=\"token function\">static_cast</span><span class=\"token generic class-name\"><span class=\"token operator\">&lt;</span><span class=\"token keyword\">uint32_t</span><span class=\"token operator\">></span></span></span><span class=\"token punctuation\">(</span>instances<span class=\"token punctuation\">.</span><span class=\"token function\">size</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\">frame<span class=\"token punctuation\">.</span>enableShadows3DGRT <span class=\"token operator\">=</span> <span class=\"token boolean\">true</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\"><span class=\"token keyword\">return</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">recordRender</span><span class=\"token punctuation\">(</span>cmd<span class=\"token punctuation\">,</span> frame<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span></code></pre></div><p>Fournissez au moins une instance. Activez <code>hasOpaqueSceneDepth</code> seulement après avoir transféré la profondeur de la vue avec <code>uploadOpaqueSceneDepth</code>. Soumettez les commandes et synchronisez les écritures de calcul avant de lire <code>outputHdrRgbBuffer()</code>. Utilisez <code>downloadLitImage</code> pour une lecture synchrone.</p>\n<h2 id=\"external\">Fournir les fichiers SPIR-V externes<a class=\"heading-anchor\" href=\"#/fr/vulkan/external\" aria-label=\"Lien vers Fournir les fichiers SPIR-V externes\">#</a></h2><p>Compilez et testez avec <code>vk-noembed</code> à la place de <code>vk-release</code>. Regroupez les 29 programmes CyNGS dans un dossier. Dans une fonction qui renvoie un statut, un <code>HeadlessHost</code> de CyNNL peut fournir le périphérique à un second contexte.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">cyngs<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span>SpirvLibrary programs<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"><span class=\"token keyword\">auto</span> loaded <span class=\"token operator\">=</span> programs<span class=\"token punctuation\">.</span><span class=\"token function\">loadDirectory</span><span class=\"token punctuation\">(</span><span class=\"token string\">\"build/vk-noembed/src/vk/spirv\"</span><span class=\"token punctuation\">,</span> <span class=\"token boolean\">true</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>loaded<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> loaded<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\"><span class=\"token keyword\">auto</span> ext <span class=\"token operator\">=</span> host<span class=\"token punctuation\">.</span><span class=\"token function\">externalContext</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\">ext<span class=\"token punctuation\">.</span>shaderSource <span class=\"token operator\">=</span> <span class=\"token operator\">&amp;</span>programs<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L6\" data-line=\"6\"><span class=\"token keyword\">auto</span> context <span class=\"token operator\">=</span> cynnl<span class=\"token double-colon punctuation\">::</span>vk<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">VkContext</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span>ext<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L7\" data-line=\"7\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>context<span class=\"token punctuation\">.</span><span class=\"token function\">ok</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> context<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span></code></pre></div><p>Conservez <code>programs</code> pendant toute l’utilisation du contexte. Créez la session et appelez <code>cyngs::vk::bakeMeshGpu</code> avec <code>context.value()</code>. Fournir uniquement <code>VkNgsCreateInfo::shaderSource</code> couvre le rendu. Le convertisseur GPU consulte la source du contexte. Utilisez <code>vk-release</code> pour le convertisseur GPU autonome et le banc d’essai, qui créent leur propre contexte.</p>\n",
+      "text": "Créer une session # Consultez les exigences de CyNNL avant de créer le périphérique Vulkan. Décrivez les fonctions et extensions activées, le périphérique et la famille de files de calcul dans cynnl::vk::ExternalVkContext . L’application reste propriétaire des objets Vulkan. Appelez cynnl::vk::VkContext::create(ext) . Vérifiez ok() avant d’utiliser le contexte. Conservez le contexte et le périphérique jusqu’à la fin des opérations de la session. Incluez <cyngs/vk/session.hpp> . Copiez la configuration du décodeur du modèle dans VkNgsCreateInfo::decoderConfig . Dimensionnez maxWidth , maxHeight , maxInstances , maxVisibleAnchors et maxTileSplatPairs selon la vue. Appelez cyngs::vk::VkNgsSession::create(ctx, info) puis vérifiez le résultat. Enregistrer les commandes # Transférez un modèle par session avec uploadAsset(queue, pool, asset) puis appelez uploadInstances(queue, pool, instances) . Ces fonctions attendent la fin du transfert. Pour des transferts asynchrones, utilisez recordUploadAsset et recordUploadInstances . Réservez au moins assetUploadStagingBytes(asset) octets pour le modèle et conservez chaque plage de mémoire de transfert jusqu’à la fin de la soumission. Si vous gérez plusieurs images en vol, appelez beginFrame(slot) lorsque la soumission précédente du même emplacement est terminée. Une fois session prête et cmd en cours d’enregistrement, ce corps de fonction renvoie le résultat à l’application. cpp Copier cyngs :: vk :: VkNgsRenderParams frame { } ; frame . camera = camera ; frame . sun = cyngs :: SunLight :: fromAngles ( 45.0f , 65.0f ) ; frame . path = cyngs :: RenderPath :: SortedAlphaSplat ; frame . instanceCount = static_cast < uint32_t > ( instances . size ( ) ) ; frame . enableShadows3DGRT = true ; return session . recordRender ( cmd , frame ) ; Fournissez au moins une instance. Activez hasOpaqueSceneDepth seulement après avoir transféré la profondeur de la vue avec uploadOpaqueSceneDepth . Soumettez les commandes et synchronisez les écritures de calcul avant de lire outputHdrRgbBuffer() . Utilisez downloadLitImage pour une lecture synchrone. Fournir les fichiers SPIR-V externes # Compilez et testez avec vk-noembed à la place de vk-release . Regroupez les 29 programmes CyNGS dans un dossier. Dans une fonction qui renvoie un statut, un HeadlessHost de CyNNL peut fournir le périphérique à un second contexte. cpp Copier cyngs :: vk :: SpirvLibrary programs ; auto loaded = programs . loadDirectory ( \"build/vk-noembed/src/vk/spirv\" , true ) ; if ( ! loaded . ok ( ) ) return loaded . status ( ) ; auto ext = host . externalContext ( ) ; ext . shaderSource = & programs ; auto context = cynnl :: vk :: VkContext :: create ( ext ) ; if ( ! context . ok ( ) ) return context . status ( ) ; Conservez programs pendant toute l’utilisation du contexte. Créez la session et appelez cyngs::vk::bakeMeshGpu avec context.value() . Fournir uniquement VkNgsCreateInfo::shaderSource couvre le rendu. Le convertisseur GPU consulte la source du contexte. Utilisez vk-release pour le convertisseur GPU autonome et le banc d’essai, qui créent leur propre contexte. cyngs::vk::VkNgsRenderParams frame{}; frame.camera = camera; frame.sun = cyngs::SunLight::fromAngles(45.0f, 65.0f); frame.path = cyngs::RenderPath::SortedAlphaSplat; frame.instanceCount = static_cast<uint32_t>(instances.size()); frame.enableShadows3DGRT = true; return session.recordRender(cmd, frame); cyngs::vk::SpirvLibrary programs; auto loaded = programs.loadDirectory(\"build/vk-noembed/src/vk/spirv\", true); if (!loaded.ok()) return loaded.status(); auto ext = host.externalContext(); ext.shaderSource = &programs; auto context = cynnl::vk::VkContext::create(ext); if (!context.ok()) return context.status();",
+      "headings": [
+        {
+          "id": "context",
+          "text": "Créer une session",
+          "level": 2
+        },
+        {
+          "id": "record",
+          "text": "Enregistrer les commandes",
+          "level": 2
+        },
+        {
+          "id": "external",
+          "text": "Fournir les fichiers SPIR-V externes",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5",
+        "code-2-L6",
+        "code-2-L7"
+      ],
+      "searchSections": [
+        {
+          "anchor": "context",
+          "start": 20,
+          "end": 748
+        },
+        {
+          "anchor": "record",
+          "start": 777,
+          "end": 2101
+        },
+        {
+          "anchor": "external",
+          "start": 2141,
+          "end": 3109
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "cyngs::vk::VkNgsRenderParams frame{};\nframe.camera = camera;\nframe.sun = cyngs::SunLight::fromAngles(45.0f, 65.0f);\nframe.path = cyngs::RenderPath::SortedAlphaSplat;\nframe.instanceCount = static_cast<uint32_t>(instances.size());\nframe.enableShadows3DGRT = true;\nreturn session.recordRender(cmd, frame);\ncyngs::vk::SpirvLibrary programs;\nauto loaded = programs.loadDirectory(\"build/vk-noembed/src/vk/spirv\", true);\nif (!loaded.ok()) return loaded.status();\nauto ext = host.externalContext();\next.shaderSource = &programs;\nauto context = cynnl::vk::VkContext::create(ext);\nif (!context.ok()) return context.status();",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "16a600176d4a"
+    }
+  ]
+}

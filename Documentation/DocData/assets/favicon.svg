@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>CyNGS</title>
+  <rect x="1" y="1" width="30" height="30" rx="6" fill="#204039"/>
+  <path d="M5 8Q10 7 16 10Q22 7 27 8V23Q21 22 16 25Q11 22 5 23Z" fill="#e1f4de"/>
+  <path d="M16 10V25" stroke="#204039" stroke-width="1.5"/>
+</svg>
