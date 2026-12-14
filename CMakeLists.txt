@@ -101,10 +101,7 @@ endif()
 # ---------------------------------------------------------------------------
 # Target: cyngs_bake (ALIAS cyngs::bake, CPU + optional GPU baker)
 # ---------------------------------------------------------------------------
-set(_cyngs_bake_sources
-    src/bake/baker_cpu.cpp
-)
-add_library(cyngs_bake STATIC ${_cyngs_bake_sources})
+add_library(cyngs_bake STATIC src/bake/baker_cpu.cpp)
 add_library(cyngs::bake ALIAS cyngs_bake)
 
 target_include_directories(cyngs_bake
@@ -117,6 +114,9 @@ target_link_libraries(cyngs_bake
         cyngs::core
 )
 if(CYNGS_HAS_VK)
+    # Keep both bakers in one archive. The GPU baker calls the CPU mesh
+    # initialization and quality routines, while bakeMesh dispatches to either.
+    target_sources(cyngs_bake PRIVATE src/vk/baker_vk.cpp)
     target_link_libraries(cyngs_bake PUBLIC cyngs::vk)
     target_compile_definitions(cyngs_bake PUBLIC CYNGS_HAS_VULKAN=1)
     if(TARGET cynnl::vk_headless)

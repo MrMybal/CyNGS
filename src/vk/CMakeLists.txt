@@ -100,7 +100,6 @@ endif()
 add_library(cyngs_vk STATIC
     shader_source.cpp
     session_vk.cpp
-    baker_vk.cpp
     programs.inc
     ${_cyngs_vk_embedded_sources}
 )
